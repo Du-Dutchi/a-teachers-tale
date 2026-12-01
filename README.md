@@ -112,24 +112,24 @@ Each village has its own villagers: blossom sweepers, a koi feeder, a carp kite,
 
 ## Music
 
-Every region has its own looping chiptune, played live by `music.js` (no sound files):
+Every region has its own looping tune, played live by `music.js` (no sound files). They're in the spirit of cosy farm and adventure games: warm synthesized instruments, rich chords, a little swing and a soft reverb.
 
-| Tune | Where | Feel |
+| Tune | Where | Instruments and feel |
 | --- | --- | --- |
-| Cottage lullaby | Daisy's cottage | slow and gentle |
-| Applecross morning | Applecross, Bramble House | bouncy |
-| Fernhollow brook | Fernhollow and its houses | flowing, with a rippling arpeggio |
-| Petal path | Sakurazaka | plucked, in a Japanese scale |
-| Sunny harbour | Costa Azul | a lilting 6/8 tarantella |
-| Oasis breeze | Zahra | a desert scale over a doum-tak drum |
-| Lantern harbour | Jade Harbour | pentatonic |
-| Windmill waltz | Bloemendam | a barrel-organ waltz in 3/4 |
-| Billabong sunset | Wattle Creek | lazy, over a droning bass and clapsticks |
-| Mbuyu sun | Mbuyu Village | sunny, with a highlife guitar ripple |
-| Sea shanty | the voyage | bright |
-| Danger! | while the magpie circles, dives or flies off with coins, or the cat stalks Daisy | creeping and ominous |
+| Fireside | Daisy's cottage | flute over a gentle harp and soft strings |
+| Applecross morning | Applecross, Bramble House | whistle, bouncy marimba, pizzicato bass |
+| Fernhollow brook | Fernhollow and its houses | flute over a flowing harp |
+| Petal path | Sakurazaka | koto and kalimba in a Japanese scale, with taiko and woodblock |
+| Sunny harbour | Costa Azul | mandolin and accordion, a 6/8 seaside dance |
+| Oasis breeze | Zahra | oud in a desert scale, over a drone and a hand drum |
+| Lantern harbour | Jade Harbour | erhu over a plucked guzheng |
+| Windmill waltz | Bloemendam | accordion with a glockenspiel oom-pah-pah, in 3/4 |
+| Billabong sunset | Wattle Creek | whistle and guitar over a didgeridoo drone and clapsticks |
+| Mbuyu sun | Mbuyu Village | marimba with a highlife guitar ripple |
+| Setting sail | the voyage | horns over a sweeping harp |
+| Danger! | while the magpie circles, dives or flies off with coins, or the cat stalks Daisy | creeping pizzicato, a dark choir and toms |
 
-Music fades between tunes, goes quiet during lessons so the rhythm is clear, and follows the mute button (M). The ♫ slider in the bottom-right corner of the screen sets the music volume (it hides while a text box is open, and remembers your setting). Tunes are written as notes in `SONGS` at the top of `music.js`, so you can change or add one without touching any code; `MUSIC_FOR_MAP` and `MUSIC_FOR_THEME` say which plays where.
+Music fades between tunes, goes quiet during lessons so the rhythm is clear, and follows the mute button (M). The ♫ slider in the bottom-right corner of the screen sets the music volume (it hides while a text box is open, and remembers your setting). Tunes are written in `SONGS` at the top of `music.js` as a melody, a chord per bar (like `Cmaj7` or `Am7`), and short patterns for the arpeggio, bass and drums, so you can change or add one without touching any code; the instruments are in `INSTRUMENTS`; `MUSIC_FOR_MAP` and `MUSIC_FOR_THEME` say which plays where.
 
 ## Files
 
@@ -138,7 +138,7 @@ Music fades between tunes, goes quiet during lessons so the rhythm is clear, and
 | `lessons.js` | **Data.** Every lesson: its pattern, timing, speed, subject and pass mark. |
 | `world-data.js` | **Data.** Maps (with their `theme`: meadow, blossom, seaside or desert), furniture, doors, people and their lines, Eddie, Pauly, the shops, stars, noticeboard notes, gates, the magpie and the villagers. |
 | `lesson.js` | The mini-game: timing, judging, pictures, results, calibration. Tuning numbers at the top. |
-| `music.js` | The background music: every tune, written as notes, and a little player that plays them. |
+| `music.js` | The background music: every tune (melody, chords and patterns), the synthesized instruments, and the player. |
 | `tea.js` | The 3D golden tea set viewer (Three.js, loaded the first time it opens). |
 | `world.js` | Walking, doors, the camera, dialogue, Eddie, the shop, stars, saving, and running lessons. |
 | `art.js` | All the pixel art, drawn in code: tiles, furniture, the 16 x 24 characters and Eddie. Each person's colours are in `LOOKS`. |
