@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Teacher's Tale</title>
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <div id="viewport">
+    <canvas id="screen" width="256" height="224"></canvas>
+
+    <div id="hud">
+      <span class="panel purse"><i class="coin"></i><span id="coins">0</span></span>
+      <span id="stars" class="panel stars" title="Stars earned as a teacher">★ <span>0</span></span>
+      <span id="treats" class="panel treats" title="Dog treats" hidden><i class="bone"></i><span>0</span></span>
+      <span id="chocolate" class="panel chocolate" title="Chocolate (Pauly loves it)" hidden><i class="bar"></i><span>0</span></span>
+      <span id="happy" class="panel happy" title="Eddie is happy for this many more lessons" hidden>♥ <span>0</span></span>
+      <span id="help" class="panel help" title="Lessons left with Pauly's help (3 notes filled in each)" hidden>✎ Pauly <span>0</span></span>
+      <span class="panel goal"><span id="goal"></span></span>
+      <span id="place" hidden></span>
+    </div>
+
+    <div id="banner" class="gbox"></div>
+
+    <button id="start" type="button">
+      <span class="gbox start-card">
+        <span class="start-title">A Teacher's Tale</span>
+        <span class="start-sub">Click to play</span>
+        <span class="start-keys">Arrow keys to walk · Space to talk · Esc for the menu · M to mute</span>
+      </span>
+    </button>
+    <div id="toast" class="gbox"></div>
+
+    <div id="dialogue" class="gbox" hidden>
+      <div class="who"></div>
+      <div class="text"></div>
+      <ul class="choices"></ul>
+      <div class="more">▼</div>
+    </div>
+
+    <!-- The lesson mini-game, in a text box at the bottom of the screen -->
+    <div id="lesson-box" class="gbox" hidden>
+      <section id="lesson" class="lesson-screen">
+        <div class="l-top">
+          <span id="speech"></span>
+          <span class="l-meta"><span id="l-title"></span> · <span id="l-mode"></span></span>
+        </div>
+        <div class="l-mid">
+          <div id="pulse" class="pulse"><span id="count"></span></div>
+          <div class="board"><div id="picture" class="picture"></div></div>
+          <div id="popup" class="popup"></div>
+        </div>
+        <div id="track" class="track"></div>
+      </section>
+
+      <section id="results" class="lesson-screen" hidden>
+        <div class="l-top"><span id="r-title"></span><span id="r-sub" class="l-meta"></span></div>
+        <div id="r-dots" class="dots"></div>
+        <div id="r-stats" class="r-line"></div>
+        <div id="r-coins" class="r-line gold"></div>
+        <ul id="r-choices" class="choices"></ul>
+      </section>
+
+      <section id="calibrate" class="lesson-screen" hidden>
+        <div class="l-top"><span>Timing calibration</span><span class="l-meta">saved: <span id="c-now"></span></span></div>
+        <div class="r-line">After four ticks, press Space on each of the next 8. Watch the orb if your sound is off.</div>
+        <div class="c-mid">
+          <div id="c-pulse" class="pulse"><span id="c-count"></span></div>
+          <div class="offline">
+            <span class="lbl">early</span>
+            <div id="c-line" class="line"><div class="centre"></div></div>
+            <span class="lbl">late</span>
+          </div>
+        </div>
+        <div id="c-result" class="r-line gold"></div>
+        <ul id="c-choices" class="choices"></ul>
+      </section>
+    </div>
+  </div>
+
+  <p class="controls">Arrows or WASD: walk · Space: talk / read · Esc: menu · M: mute (<span id="sound">Sound on</span>)</p>
+
+  <!-- On-screen controls, shown on phones and tablets -->
+  <div id="pad">
+    <div class="dpad" role="group" aria-label="Direction pad">
+      <span class="arm up">▲</span>
+      <span class="arm left">◀</span>
+      <span class="hub"></span>
+      <span class="arm right">▶</span>
+      <span class="arm down">▼</span>
+    </div>
+    <div class="pad-right">
+      <button type="button" class="mute" data-key="m" aria-label="Mute or unmute">♪</button>
+      <div class="buttons">
+        <button type="button" class="pbtn b" data-key="Escape" aria-label="B: menu or back"><b>B</b><small>Menu</small></button>
+        <button type="button" class="pbtn a" data-key=" " aria-label="A: talk or choose"><b>A</b><small>Talk</small></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="lessons.js"></script>
+<script src="world-data.js"></script>
+<script src="art.js"></script>
+<script src="lesson.js"></script>
+<script src="world.js"></script>
+<script src="touch.js"></script>
+</body>
+</html>

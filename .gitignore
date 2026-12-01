@@ -1,0 +1,12 @@
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Node (nothing is installed today, but just in case)
+node_modules/
+*.log
+
+# dist/index.html is kept on purpose: it's the bundled copy that gets published.
