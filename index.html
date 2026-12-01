@@ -29,6 +29,9 @@
 
     <div id="banner" class="gbox"></div>
 
+    <!-- The chapter title card, shown after a voyage -->
+    <div id="chapter" hidden><span class="ch-title"></span><span class="ch-sub"></span></div>
+
     <button id="start" type="button">
       <img class="start-cover" src="assets/cover.webp" alt="">
       <span class="start-title">A Teacher's Tale</span>
@@ -94,6 +97,12 @@
         <ul id="c-choices" class="choices"></ul>
       </section>
     </div>
+
+    <!-- Music volume, bottom right -->
+    <label id="volume" class="panel" title="Music volume">
+      <span class="vol-icon" aria-hidden="true">♫</span>
+      <input id="music-volume" type="range" min="0" max="100" step="5" aria-label="Music volume">
+    </label>
   </div>
 
   <p class="controls">Arrows or WASD: walk · Space: talk / read · Esc: menu · M: mute (<span id="sound">Sound on</span>)</p>
@@ -121,6 +130,7 @@
 <script src="world-data.js"></script>
 <script src="art.js"></script>
 <script src="lesson.js"></script>
+<script src="music.js"></script>
 <script src="tea.js"></script>
 <script src="world.js"></script>
 <script src="touch.js"></script>

@@ -169,11 +169,14 @@ const Lesson = (() => {
     menu = null
     if (run) stopLesson()
     if (cal) stopCalibration()
+    // Pauly's help only counts as used when Daisy finishes from the results screen (Continue),
+    // not when she tries again or stops part-way through.
+    const fromResults = screen === 'results'
     layer.hidden = true
     screen = null
     const s = session
     session = null
-    if (s && s.onFinish) s.onFinish({ pass: s.passed, coins: s.coins, attempts: s.attempts, bonusUsed: s.bonusUsed || 0, prefillUsed: !!s.prefillUsed && s.attempts > 0, bestScore: s.bestScore, perfect: !!s.perfect })
+    if (s && s.onFinish) s.onFinish({ pass: s.passed, coins: s.coins, attempts: s.attempts, bonusUsed: s.bonusUsed || 0, prefillUsed: !!s.giftSlots && fromResults, bestScore: s.bestScore, perfect: !!s.perfect })
   }
 
   // ---------- calibration, saved between visits ----------
@@ -326,7 +329,7 @@ const Lesson = (() => {
   let run = null // the attempt in progress
 
   // bonus (optional): { coins, uses, label } — extra coins on each pass, for up to `uses` passes.
-  // prefill (optional): how many notes of the first attempt are already filled in (Pauly's help).
+  // prefill (optional): how many notes are already filled in (Pauly's help), the same ones on every try.
   // best (optional): the best score from earlier visits, { score, total, perfect }.
   function start(lesson, { practice = false, onFinish, bonus = null, prefill = 0, best = null } = {}) {
     open({ lesson, practice, onFinish, coins: 0, passed: false, attempts: 0, bonus: bonus && { ...bonus }, bonusUsed: 0, prefill, best, bestScore: null, perfect: false })
@@ -375,14 +378,16 @@ const Lesson = (() => {
     })
     for (let k = 0; k < span; k++) sfx.softTick(bus, r0 + k * beat)
 
-    // Pauly's help: on the first real attempt, a few random notes are already filled in, and play themselves.
-    const gifts = new Set()
-    if (session.prefill > 0 && !practice && session.attempts === 0 && !session.prefillUsed) {
+    // Pauly's help: a few random notes are already filled in, and play themselves. They're picked once
+    // per visit, so "Try again" keeps the same notes filled in.
+    if (session.prefill > 0 && !practice && !session.giftSlots) {
       const notes = lesson.pattern.map((d, i) => (d === 'rest' ? -1 : i)).filter((i) => i >= 0)
-      while (gifts.size < Math.min(session.prefill, notes.length)) gifts.add(notes[Math.floor(Math.random() * notes.length)])
-      session.prefillUsed = true
-      for (const i of gifts) sfx.note(bus, lesson.pattern[i], r0 + at[i] * beat, false)
+      const picked = new Set()
+      while (picked.size < Math.min(session.prefill, notes.length)) picked.add(notes[Math.floor(Math.random() * notes.length)])
+      session.giftSlots = [...picked]
     }
+    const gifts = new Set(session.giftSlots || [])
+    for (const i of gifts) sfx.note(bus, lesson.pattern[i], r0 + at[i] * beat, false)
 
     // Build the screen.
     const pic = PICTURES[lesson.subject]
@@ -487,7 +492,9 @@ const Lesson = (() => {
 
     if (phase !== r.phase) {
       r.phase = phase
-      $('#speech').textContent = SPEECH[phase](r.lesson)
+      const said = SPEECH[phase](r.lesson)
+      $('#speech').textContent = said
+      $('#speech').classList.toggle('long', said.length > 50) // long intros get a smaller font so they fit
       if (phase === 'count2') {
         // Hide the arrows: the player answers from memory (guided lessons show a faint hint).
         r.boxes.forEach((box) => { box.classList.add('recall'); box.classList.remove('demo-lit') })
@@ -582,6 +589,7 @@ const Lesson = (() => {
       if (p.dataset.state === 'wobbly' || p.dataset.state === 'gap') setPiece(i, r.slots[i].want === 'rest' ? 'rest' : 'solid')
     })
     $('#speech').textContent = 'Well done. Let’s see how it went.'
+    $('#speech').classList.remove('long')
     setTimeout(() => {
       if (run !== r) return
       stopLesson()
@@ -796,5 +804,6 @@ const Lesson = (() => {
     title: (lesson) => lesson.title || PICTURES[lesson.subject].title,
     get open() { return !!session },
     get muted() { return muted },
+    get output() { return ctx ? { ctx, master } : null }, // for the background music (null until sound has started)
   }
 })()

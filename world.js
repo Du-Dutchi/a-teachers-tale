@@ -61,8 +61,8 @@
   }
   const doorIn = (m, x, y) => (m.doors || []).find((d) => d.x === x && d.y === y)
   const doorAt = (x, y) => doorIn(map(), x, y)
-  // Some people only turn up once Daisy has enough stars.
-  const present = (p) => !p.stars || state.stars.size >= p.stars
+  // Some people only turn up once Daisy has enough stars; Chapter 2's once she's sailed there.
+  const present = (p) => (!p.chapter || state.voyaged) && (!p.stars || state.stars.size >= p.stars)
   const personAt = (x, y) => people.find((p) => p.map === state.mapId && present(p) && p.x === x && p.y === y)
 
   // Can anyone stand here (ignoring people)?
@@ -151,6 +151,8 @@
 
   function sendEddieHome() {
     const door = nextDoorHome(eddie.map)
+    // across the sea there's no road home: he hops on the next boat and is on his mat when Daisy gets back
+    if (!door && eddie.map !== EDDIE.home.map) return eddieToMat()
     const [gx, gy] = door ? [door.x, door.y] : [EDDIE.home.x, EDDIE.home.y]
     const route = findPath(MAPS[eddie.map], eddie.x, eddie.y, gx, gy)
     if (!route) return eddieToMat()
@@ -212,7 +214,8 @@
         const { x, y } = spot
         Object.assign(v, { x, y, dir: 'down', route: [], stuck: 0, wait: rand(0, 2), moving: null, step: 0, dog: { x, y, dir: 'down', moving: null, step: 0 } })
       } else {
-        Object.assign(v, { x: spot.x, y: spot.y, dir: spot.dir || 'up' })
+        // sweepers face us as they work; kite flyers look up at their kites
+        Object.assign(v, { x: spot.x, y: spot.y, dir: spot.dir || (def.kind === 'sweeper' ? 'down' : 'up') })
         if (def.kind === 'fisher' || def.kind === 'feeder') Object.assign(v, { bite: rand(5, 14), caught: -1 })
       }
       // Never on top of a pupil, another villager, or Daisy.
@@ -680,6 +683,8 @@
       }
     }
     if (e.repeat) return
+    // Space or Enter skips the rest of the voyage scene
+    if (state.cutscene && CONFIRM.has(key)) { if (state.cutscene.t > 1) state.cutscene.t = Math.max(state.cutscene.t, state.cutscene.length - 0.5); return }
     if (dialogue) return dialogueKey(key, dir)
     if (state.busy || state.warp) return
     if (CONFIRM.has(key)) interact()
@@ -874,6 +879,12 @@
     ])
     const look = await ask(PAULY.name, 'Want to see it?', ['Yes, show me', 'Later'])
     if (look === 0) await TeaSet.open([...state.tea.given])
+    if (done) {
+      await talk(PAULY.name, [
+        'Pauly: And you know the rest of the story? Captain Marina’s boat at Costa Azul only sails for the keeper of the golden tea set.',
+        'Pauly: That’s you now, love. Off you go across the sea! Eddie and I will keep the kettle warm.',
+      ])
+    }
   }
 
   // ---------- stars, the noticeboard, gates ----------
@@ -915,13 +926,70 @@
     await talk('', [info.opened])
   }
 
+  // ---------- the voyage across the sea ----------
+  // The golden tea set, whole again, is the key to Captain Marina's boat. Sailing plays a short
+  // scene at sea, then the chapter's title card over the place Daisy lands.
+  const VOYAGE_SECONDS = 5.5
+  const chapterEl = document.getElementById('chapter')
+
+  function playVoyage(withEddie) {
+    return new Promise((resolve) => { state.cutscene = { t: 0, length: VOYAGE_SECONDS, withEddie, done: resolve } })
+  }
+
+  function showChapter(title, sub) {
+    if (!chapterEl) return Promise.resolve()
+    chapterEl.querySelector('.ch-title').textContent = title
+    chapterEl.querySelector('.ch-sub').textContent = sub
+    chapterEl.hidden = false
+    chapterEl.classList.remove('show')
+    void chapterEl.offsetWidth
+    chapterEl.classList.add('show')
+    return new Promise((resolve) => setTimeout(() => { chapterEl.hidden = true; chapterEl.classList.remove('show'); resolve() }, 3200))
+  }
+
+  async function sail(f) {
+    const trip = VOYAGES[f.voyage]
+    const out = f.voyage === 'out'
+    if (out) {
+      const fitted = state.tea.given.length
+      if (fitted < TEA_SET.parts.length) {
+        await talk(CAPTAIN.name, [...CAPTAIN.locked, `(Pauly has fitted ${fitted} of the ${TEA_SET.parts.length} golden tea set pieces so far.)`])
+        return
+      }
+      if (!state.voyaged) await talk(CAPTAIN.name, CAPTAIN.ready)
+    } else {
+      await talk(CAPTAIN.name, CAPTAIN.back)
+    }
+    const withEddie = eddieWithDaisy()
+    const question = withEddie || !out ? trip.ask : `${trip.ask} ${CAPTAIN.noEddie}`
+    if (await ask(CAPTAIN.name, question, ['All aboard!', 'Not yet']) !== 0) return
+
+    const hudEl = document.getElementById('hud')
+    hudEl.hidden = true
+    await playVoyage(withEddie)
+    // land: Daisy on the far pier, Eddie at her heels
+    const first = out && !state.voyaged
+    if (out) state.voyaged = true
+    Object.assign(state.player, { x: trip.x, y: trip.y, dir: trip.dir, moving: null })
+    if (withEddie) Object.assign(eddie, { map: trip.to, x: trip.x, y: trip.y, moving: null, mode: 'follow' })
+    enterMap(trip.to, true)
+    save()
+    state.cutscene = null
+    state.warp = { door: null, phase: 'in', t: 0 }
+    Lesson.jingle()
+    await showChapter(trip.title, trip.sub)
+    hudEl.hidden = false
+    showBanner(MAPS[trip.to].name)
+    if (first) await talk('Daisy', ['What a voyage! Jade Harbour, across the sea… I wonder who needs a teacher here.'])
+  }
+
   // The notebook: a page per village with each pupil's best score, then the tea set.
   async function notebook() {
     const pages = []
-    for (const part of TEA_SET.parts) {
+    for (const part of [...TEA_SET.parts, ...CHAPTER_TWO]) {
       const pupils = people.filter((p) => p.lesson && present(p) && part.lessons.includes(p.lesson))
       if (!pupils.length) continue
-      const found = state.tea.given.includes(part.id) || state.tea.held.includes(part.id)
+      const found = part.id && (state.tea.given.includes(part.id) || state.tea.held.includes(part.id))
       const lines = pupils.map((p) => {
         const l = lessonById(p.lesson)
         const best = bestText(l.id)
@@ -959,6 +1027,7 @@
       paulyHelp: state.paulyHelp || 0,
       best: state.best,
       tea: state.tea,
+      voyaged: !!state.voyaged,
       eddie: {
         following: eddie.mode === 'follow' || eddie.mode === 'chase', // caught mid-chase, he's still nearby
         happy: eddie.happy,
@@ -979,6 +1048,7 @@
     state.paulyHelp = typeof d.paulyHelp === 'number' ? d.paulyHelp : d.paulyHelp ? PAULY.lessons : 0
     state.best = d.best || {}
     state.tea = { held: [], given: [], ...(d.tea || {}) }
+    state.voyaged = !!d.voyaged
     state.passed = new Set(d.passed || [])
     state.tried = new Set(d.tried || [])
     state.stars = new Set(d.stars || [])
@@ -1025,7 +1095,7 @@
         ? ['Eddie gobbles it up. His good mood is topped up again.']
         : [
           'Eddie gobbles the treat and his tail goes wild!',
-          `While he’s happy and with you, each passed lesson pays ${EDDIE.bonusCoins} extra coin, and you walk a little faster together. It lasts ${EDDIE.happyLessons} lessons.`,
+          `While he’s happy and with you, each passed lesson pays ${EDDIE.bonusCoins} extra coin, and you walk ${Math.round((EDDIE.speedBoost - 1) * 100)}% faster together. It lasts ${EDDIE.happyLessons} lessons.`,
         ])
     } else if (pick === 'Pat him') {
       await talk('', ['Eddie leans into your hand. His tail thumps the floor.'])
@@ -1103,6 +1173,7 @@
     if (f && f.action === 'notices') return run(noticeboard)
     if (f && f.action === 'stars') return run(starChart)
     if (f && f.gate) return run(gate, f)
+    if (f && f.voyage) return run(sail, f)
     if (f && f.say) return run(talk, '', f.say)
   }
 
@@ -1113,6 +1184,11 @@
   function update(dt) {
     state.time += dt
     const p = state.player
+    if (state.cutscene) {
+      const c = state.cutscene
+      c.t += dt
+      if (c.t >= c.length && c.done) { const done = c.done; c.done = null; done() } // the screen stays black until Daisy lands
+    }
 
     if (state.warp) {
       const w = state.warp
@@ -1328,6 +1404,17 @@
   }
 
   function render(dt) {
+    if (state.cutscene) {
+      // the voyage: fade in from black, sail, fade out to black
+      const c = state.cutscene
+      Art.voyage(g, Math.min(c.t, c.length), c.withEddie)
+      const fade = c.t < 0.5 ? 1 - c.t / 0.5 : c.t > c.length - 0.5 ? Math.min(1, (c.t - (c.length - 0.5)) / 0.5) : 0
+      if (fade > 0) {
+        g.fillStyle = `rgba(0,0,0,${fade})`
+        g.fillRect(0, 0, VIEW_W, VIEW_H)
+      }
+      return
+    }
     const m = map()
     const p = state.player
     const W = m.tiles[0].length * T
@@ -1364,6 +1451,7 @@
       if (f.gate) f.open = state.gates.has(f.gate)
       if (f.kind === 'starchart') Object.assign(f, { earned: state.stars.size, total: STARS.length })
       if (f.kind === 'desk') f.tea = state.tea.given.length // Pauly's golden tea set, as far as it's got
+      if (f.kind === 'ship' || f.kind === 'windmill' || f.kind === 'windpump') f.time = state.time // bobbing, turning
       if (f.kind === 'noticeboard') {
         f.notes = NOTICES.filter((n) => state.stars.size >= n.stars).length
         f.fresh = f.notes > state.noticesRead
@@ -1470,7 +1558,9 @@
       ? 'Take the golden tea set piece home to Pauly'
       : next
         ? hint || `Teach ${next.name}`
-        : allPieces ? 'Every lesson done, and the tea set is whole! Thanks for playing.' : 'Give every pupil a perfect lesson to find the golden tea set'
+        : !allPieces ? 'Give every pupil a perfect lesson to find the golden tea set'
+          : !state.voyaged ? 'The golden tea set is whole! Take it to the boat at Costa Azul’s pier'
+            : 'Every pupil in both chapters taught! Thanks for playing.'
     const key = `${state.coins}|${goal}|${state.items.treat}|${state.items.chocolate}|${eddie.happy}|${state.stars.size}|${state.paulyHelp}|${state.tea.held.length}`
     if (key === hudKey) return
     hudKey = key
@@ -1489,6 +1579,19 @@
     happyEl.querySelector('span').textContent = eddie.happy
   }
 
+  // ---------- music ----------
+  // Each region has its own tune; the voyage has a sea shanty; lessons are quiet so the rhythm is
+  // clear; and while the magpie circles, dives or flies off with coins, or the cat stalks Daisy,
+  // a creepy tune plays until they're gone.
+  const lessonBox = document.getElementById('lesson-box')
+  function soundtrack() {
+    if (state.cutscene) return 'voyage'
+    if (!lessonBox.hidden) return null
+    const pounce = ['circle', 'dive', 'leave'].includes(bird.phase) || (cat && cat.phase === 'stalk')
+    if (pounce) return 'danger'
+    return Music.forMap(state.mapId, map().theme)
+  }
+
   // ---------- main loop ----------
   let last = performance.now()
   function loop(now) {
@@ -1497,13 +1600,23 @@
     update(dt)
     render(dt)
     hud()
+    Music.want(soundtrack(), Lesson.output)
     requestAnimationFrame(loop)
   }
 
   // Arriving somewhere: snap the camera and show the place name, like an old adventure game.
   const banner = document.getElementById('banner')
   let bannerTimer = null
-  function enterMap(id) {
+  function showBanner(text) {
+    banner.textContent = text
+    banner.classList.remove('show')
+    void banner.offsetWidth
+    banner.classList.add('show')
+    clearTimeout(bannerTimer)
+    bannerTimer = setTimeout(() => banner.classList.remove('show'), 2200)
+  }
+  // `quiet` skips the place name (the voyage shows its chapter card first).
+  function enterMap(id, quiet) {
     const changed = id !== state.mapId
     state.mapId = id
     state.cam = null
@@ -1513,12 +1626,7 @@
     // a magpie mid-swoop loses track of Daisy when she goes somewhere new
     if (bird.phase !== 'away') Object.assign(bird, { phase: 'away', timer: rand(8, 14), carrying: false })
     rollCritters()
-    banner.textContent = MAPS[id].name
-    banner.classList.remove('show')
-    void banner.offsetWidth
-    banner.classList.add('show')
-    clearTimeout(bannerTimer)
-    bannerTimer = setTimeout(() => banner.classList.remove('show'), 2200)
+    if (!quiet) showBanner(MAPS[id].name)
   }
 
   // Pick up where the last session left off, or start a new game.
@@ -1552,5 +1660,5 @@
   // For testing in the browser console.
   window.world = { state, people, eddie, bird, pauly, blocked, doorAt, save, rollVillagers, rollPauly, enterMap, spawnRabbit, spawnCat,
     get villagers() { return villagers }, get rabbit() { return rabbit }, get cat() { return cat }, get chase() { return chase },
-    stopCritters() { rabbitTimer = catTimer = null } }
+    stopCritters() { rabbitTimer = catTimer = null }, playVoyage, showChapter, sail, get cutscene() { return state.cutscene } }
 })()

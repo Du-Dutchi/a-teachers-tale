@@ -180,7 +180,7 @@ body.touch #pad {
   pointer-events: none;
   font-size: calc(var(--u) * 6);
 }
-#hud .panel {
+#hud .panel, #volume {
   background: rgba(12, 18, 64, 0.88);
   border: calc(var(--u) * 0.8) solid #f4f4ff;
   border-radius: calc(var(--u) * 2.5);
@@ -234,6 +234,40 @@ body.touch #pad {
   transition: opacity 0.4s;
 }
 #banner.show { opacity: 1; }
+
+/* ---------- chapter title card, after a voyage ---------- */
+#chapter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 3);
+  pointer-events: none;
+  background: linear-gradient(transparent 22%, rgba(10, 16, 48, 0.86) 36%, rgba(10, 16, 48, 0.86) 64%, transparent 78%);
+  opacity: 0;
+}
+#chapter.show { animation: chapter-card 3.2s ease-in-out forwards; }
+#chapter .ch-title {
+  font-size: calc(var(--u) * 26);
+  font-weight: 800;
+  color: var(--gold);
+  letter-spacing: calc(var(--u) * 1);
+  text-shadow: 0 calc(var(--u) * 2) 0 #5a3a10, 0 0 calc(var(--u) * 10) rgba(255, 216, 96, 0.6);
+}
+#chapter .ch-sub {
+  font-size: calc(var(--u) * 10);
+  font-weight: 700;
+  color: var(--ink);
+  text-shadow: 0 calc(var(--u) * 1) 0 #000;
+}
+@keyframes chapter-card {
+  0% { opacity: 0; transform: scale(0.92); }
+  18% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
 
 /* ---------- the golden tea set window ---------- */
 #teaset {
@@ -320,6 +354,7 @@ body.touch #pad {
 
 .l-top { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u) * 4); min-height: calc(var(--u) * 11); }
 #speech { font-size: calc(var(--u) * 8); }
+#speech.long { font-size: calc(var(--u) * 6); line-height: 1.15; }
 .l-meta { font-size: calc(var(--u) * 5.5); color: var(--quiet); white-space: nowrap; }
 
 .l-mid { position: relative; display: grid; grid-template-columns: calc(var(--u) * 36) 1fr; align-items: center; height: calc(var(--u) * 58); }
@@ -572,3 +607,33 @@ body.touch #pad {
 .line { position: relative; flex: 1; height: calc(var(--u) * 9); background: rgba(255, 255, 255, 0.08); border: calc(var(--u) * 0.8) solid #c8d0ff; border-radius: calc(var(--u) * 2); }
 .line .centre { position: absolute; left: 50%; top: 0; bottom: 0; width: calc(var(--u) * 1); margin-left: calc(var(--u) * -0.5); background: var(--good); }
 .line .mark { position: absolute; top: calc(var(--u) * 1.5); width: calc(var(--u) * 2.5); height: calc(var(--u) * 5); margin-left: calc(var(--u) * -1.25); background: var(--gold); }
+
+/* ---------- music volume, bottom right of the screen ---------- */
+#volume {
+  position: absolute;
+  right: calc(var(--u) * 4);
+  bottom: calc(var(--u) * 4);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.5);
+  padding: calc(var(--u) * 1) calc(var(--u) * 2.5);
+  font-size: calc(var(--u) * 3.5);
+  opacity: 0.75;
+  transition: opacity 0.2s;
+  cursor: pointer;
+}
+#volume:hover, #volume:focus-within { opacity: 1; }
+#volume { border-width: calc(var(--u) * 0.5); border-radius: calc(var(--u) * 1.5); }
+#volume .vol-icon { color: var(--gold); }
+#volume input {
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 3);
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+/* tucked away while a conversation, lesson, tea set or start screen is showing */
+#start:not([hidden]) ~ #volume,
+#dialogue:not([hidden]) ~ #volume,
+#teaset:not([hidden]) ~ #volume,
+#lesson-box:not([hidden]) ~ #volume { display: none; }

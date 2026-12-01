@@ -518,11 +518,339 @@ const Art = (() => {
     for (const [cx, cy] of [[0, 0], [13, 0], [0, 13], [13, 13]]) R(g, '#3aa890', px + cx, py + cy, 2, 2)
   }
 
+  // =============== Chapter 2 places ===============
+  // A filled oval with no outline (clouds, glows).
+  function oval(g, x, y, w, h, fill) {
+    const rx = w / 2
+    const ry = h / 2
+    for (let r = 0; r < h; r++) {
+      const dy = (r + 0.5 - ry) / ry
+      const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - dy * dy)))
+      if (half > 0) R(g, fill, Math.round(x + rx - half), Math.round(y + r), half * 2, 1)
+    }
+  }
+  // Planks over water (where water is beside it), otherwise on the ground: piers and bridges.
+  function planks(waterDraw, groundDraw) {
+    return (g, px, py, x, y, at, time) => {
+      if (at(x - 1, y) === 'w' || at(x + 1, y) === 'w') waterDraw(g, px, py, x, y, at, time)
+      else groundDraw(g, px, py, x, y, at, time)
+      R(g, OUT, px + 2, py, 12, T)
+      R(g, '#b88a58', px + 3, py, 10, T)
+      for (let k = 0; k < T; k += 4) R(g, '#8a6038', px + 3, py + k + 3, 10, 1)
+      R(g, '#d8aa78', px + 3, py, 1, T)
+      R(g, '#5a3a20', px + 1, py + 6, 2, 4)
+      R(g, '#5a3a20', px + 13, py + 6, 2, 4)
+    }
+  }
+
+  // Jade Harbour (China): plum petals on the grass, grey brick paving, bamboo and willows.
+  function jadeGrass(g, px, py, x, y) {
+    grass(g, px, py, x, y)
+    const h = hash(x, y, 170)
+    if (h % 3 === 0) { R(g, '#f8e4ec', px + (h % 13), py + ((h >>> 5) % 13), 2, 1); R(g, '#f8e4ec', px + ((h >>> 9) % 13), py + ((h >>> 13) % 13), 1, 1) }
+  }
+  function peonies(g, px, py, x, y) {
+    grass(g, px, py, x, y)
+    for (let i = 0; i < 2; i++) {
+      const h = hash(x, y, i + 171)
+      const fx = px + 3 + (h % 9)
+      const fy = py + 3 + ((h >>> 5) % 9)
+      R(g, '#3a7a2a', fx - 1, fy + 3, 4, 1)
+      R(g, OUT, fx - 1, fy - 1, 5, 4)
+      R(g, i ? '#e83a5a' : '#f8a0c0', fx, fy, 3, 2)
+      R(g, '#f8e070', fx + 1, fy, 1, 1)
+    }
+  }
+  function greyBricks(g, px, py, x, y, at) {
+    R(g, '#76767e', px, py, T, T)
+    clip(g, px, py, T, T, () => {
+      for (let row = 0; row < 4; row++) {
+        const off = (row + y) % 2 ? 4 : 0
+        for (let col = -1; col < 3; col++) {
+          R(g, '#aeaeb6', px + col * 8 + off + 1, py + row * 4 + 1, 7, 3)
+          R(g, '#c6c6ce', px + col * 8 + off + 1, py + row * 4 + 1, 7, 1)
+        }
+      }
+    })
+    fringe(g, px, py, x, y, at, G.base, '#4e7a3a')
+  }
+  const HARBOUR = { deep: '#2a6a84', wave: '#4a92a6', foam: true, drift: true }
+  function harbour(g, px, py, x, y, at, time) { water(g, px, py, x, y, at, time, HARBOUR) }
+  function peonyBush(g, px, py, x, y) {
+    bush(g, px, py, x, y)
+    for (let i = 0; i < 4; i++) {
+      const h = hash(x, y, i + 175)
+      R(g, i % 2 ? '#e83a5a' : '#f8a0c0', px + 3 + (h % 9), py + 3 + ((h >>> 4) % 7), 2, 2)
+    }
+  }
+  function bambooClump(g, px, py) {
+    R(g, 'rgba(20,10,0,0.22)', px + 1, py + 13, 14, 3)
+    for (const [dx, top] of [[2, -8], [6, -13], [10, -6], [13, -11]]) {
+      R(g, OUT, px + dx - 1, py + top, 3, 16 - top)
+      R(g, '#7aba48', px + dx, py + top + 1, 1, 15 - top)
+      for (let ny = py + top + 4; ny < py + 15; ny += 5) R(g, '#3a7a2a', px + dx - 1, ny, 3, 1)
+      R(g, '#4a9a32', px + dx + 1, py + top + 2, 4, 1)
+      R(g, '#5aaa3a', px + dx - 4, py + top + 6, 4, 1)
+      R(g, '#4a9a32', px + dx + 1, py + top + 9, 3, 1)
+    }
+  }
+  function willow(g, px, py) {
+    R(g, 'rgba(20,10,0,0.22)', px + 1, py + 13, 14, 3)
+    R(g, OUT, px + 6, py + 4, 5, 12)
+    R(g, '#6a4a2a', px + 7, py + 4, 3, 11)
+    disc(g, px - 1, py - 8, 18, 12, '#7ab04a', (r, h) => (r > h - 4 ? '#5a9038' : null))
+    for (let k = 0; k < 16; k += 2) {
+      const len = 6 + (hash(px, k, 7) % 9)
+      R(g, OUT, px + k, py - 1, 1, len + 1)
+      R(g, k % 4 ? '#8ac05a' : '#6aa040', px + k, py - 1, 1, len)
+    }
+  }
+  const JADE_EDGE = borderTile(jadeGrass, [
+    [40, (g, px, py) => bambooClump(g, px, py)],
+    [30, (g, px, py) => willow(g, px, py)],
+    [18, (g, px, py) => pine(g, px, py, PINE)],
+    [12, (g, px, py) => boulder(g, px, py, STONE, '#4a9a3a')],
+  ])
+  // Red lacquered floorboards.
+  function lacquer(g, px, py, x, y) {
+    for (let k = 0; k < 4; k++) {
+      R(g, (k + y) % 2 ? '#8a2e26' : '#9a382c', px, py + k * 4, T, 3)
+      R(g, '#5a1a16', px, py + k * 4 + 3, T, 1)
+    }
+    const off = (y * 5 + x * 7) % 12
+    R(g, '#5a1a16', px + off, py, 1, 3)
+    R(g, '#b04a3a', px + 1, py, 4, 1)
+  }
+
+  // Bloemendam (the Netherlands): tulip fields, brick paths, canals and poplars.
+  const TULIPS = ['#e83a3a', '#f8d838', '#f070a0', '#f08828', '#9a5ad8']
+  function tulipField(g, px, py, x, y) {
+    grass(g, px, py, x, y)
+    const c = TULIPS[(y + Math.floor(x / 4)) % TULIPS.length]
+    for (const row of [4, 11]) {
+      for (const col of [2, 6, 10, 14]) {
+        R(g, '#3a7a2a', px + col, py + row + 1, 1, 3)
+        R(g, '#4a9a32', px + col + 1, py + row + 2, 1, 1)
+        R(g, c, px + col - 1, py + row - 2, 3, 3)
+        R(g, shade(c, 0.7), px + col, py + row - 2, 1, 1)
+        R(g, shade(c, 1.3), px + col - 1, py + row - 2, 1, 1)
+      }
+    }
+  }
+  function klinkers(g, px, py, x, y, at) {
+    R(g, '#7a3a2a', px, py, T, T)
+    for (let row = 0; row < 8; row++) {
+      const off = (row + y * 8) % 2 ? 3 : 0
+      for (let col = 0; col < 3; col++) {
+        const bx = col * 6 + off
+        R(g, (row + col) % 3 ? '#b8603e' : '#a85036', px + bx, py + row * 2, Math.min(5, T - bx), 1)
+      }
+    }
+    fringe(g, px, py, x, y, at, G.base, '#4e7a3a')
+  }
+  const CANAL = { deep: '#3a6a90', wave: '#5a8ab0', bank: '#a85a3a', bankDark: '#7a3a24', bankLow: '#c87a5a', drift: true }
+  function canal(g, px, py, x, y, at, time) { water(g, px, py, x, y, at, time, CANAL) }
+  function poplar(g, px, py) {
+    R(g, 'rgba(20,10,0,0.22)', px + 3, py + 13, 10, 3)
+    R(g, OUT, px + 7, py + 11, 3, 5)
+    R(g, '#6a4a2a', px + 8, py + 11, 1, 4)
+    blob(g, px + 3, py - 11, 10, 24, '#5a9a3a')
+    R(g, '#7aba4a', px + 5, py - 8, 2, 13)
+    R(g, '#3a7a2a', px + 9, py - 5, 2, 15)
+  }
+  const DUTCH_EDGE = borderTile(grass, [
+    [45, (g, px, py) => roundTree(g, px, py, OAK)],
+    [40, (g, px, py) => poplar(g, px, py)],
+    [15, (g, px, py) => bushyTree(g, px, py, OAK)],
+  ])
+  // Blue and white Delft tiles.
+  function delft(g, px, py) {
+    R(g, '#f4f4ee', px, py, T, T)
+    R(g, '#c8ccd8', px, py + 15, T, 1)
+    R(g, '#c8ccd8', px + 15, py, 1, T)
+    R(g, '#3a5ab0', px + 7, py + 3, 1, 9)
+    R(g, '#3a5ab0', px + 3, py + 7, 9, 1)
+    R(g, '#3a5ab0', px + 5, py + 5, 5, 5)
+    R(g, '#f4f4ee', px + 6, py + 6, 3, 3)
+    R(g, '#3a5ab0', px + 7, py + 7, 1, 1)
+    for (const [cx, cy] of [[1, 1], [12, 1], [1, 12], [12, 12]]) R(g, '#7a90d0', px + cx, py + cy, 2, 2)
+  }
+
+  // Wattle Creek (Australia): red earth, gum trees, spinifex and a billabong.
+  function redEarth(g, px, py, x, y) {
+    R(g, '#c8743e', px, py, T, T)
+    for (let i = 0; i < 5; i++) {
+      const h = hash(x, y, i + 180)
+      R(g, i % 2 ? '#b0602e' : '#d88a52', px + (h % 14), py + ((h >>> 5) % 15), 2, 1)
+    }
+    const h = hash(x, y, 186)
+    if (h % 4 === 0) {
+      const fx = px + 3 + (h % 9)
+      const fy = py + 4 + ((h >>> 5) % 8)
+      R(g, '#a8a050', fx, fy, 1, 3)
+      R(g, '#a8a050', fx - 1, fy + 1, 1, 2)
+      R(g, '#a8a050', fx + 1, fy + 1, 1, 2)
+    }
+  }
+  function wattleTuft(g, px, py, x, y) {
+    redEarth(g, px, py, x, y)
+    const h = hash(x, y, 187)
+    const fx = px + 3 + (h % 6)
+    const fy = py + 4 + ((h >>> 5) % 5)
+    R(g, OUT, fx - 1, fy + 2, 9, 5)
+    R(g, '#5a8a48', fx, fy + 3, 7, 3)
+    for (const [a, b] of [[0, 1], [3, 0], [6, 1], [1, 3], [5, 3]]) { R(g, '#f8d838', fx + a, fy + b, 2, 2); R(g, '#fff090', fx + a, fy + b, 1, 1) }
+  }
+  function dirtTrack(g, px, py, x, y, at) {
+    R(g, '#dcae7a', px, py, T, T)
+    for (let i = 0; i < 4; i++) {
+      const h = hash(x, y, i + 188)
+      R(g, i % 2 ? '#c89a68' : '#ecc494', px + (h % 13), py + ((h >>> 5) % 15), 3, 1)
+    }
+    fringe(g, px, py, x, y, at, '#c8743e', '#a85a2e')
+  }
+  const BILLABONG = { deep: '#3a6a5a', wave: '#5a8a72', bank: '#a8582a', bankDark: '#7a3a18', bankLow: '#c87040' }
+  function billabong(g, px, py, x, y, at, time) { water(g, px, py, x, y, at, time, BILLABONG) }
+  function gumTree(g, px, py) {
+    R(g, 'rgba(20,10,0,0.22)', px + 1, py + 13, 14, 3)
+    R(g, OUT, px + 6, py, 4, 16)
+    R(g, '#ece4d4', px + 7, py, 2, 15)
+    R(g, '#b8ac98', px + 8, py + 4, 1, 4)
+    R(g, OUT, px + 2, py - 2, 6, 2)
+    R(g, OUT, px + 9, py - 4, 5, 2)
+    for (const [cx, cy, w, h] of [[-2, -9, 10, 8], [6, -12, 11, 9], [3, -5, 9, 6]]) disc(g, px + cx, py + cy, w, h, '#7a9a78', (r, hh) => (r > hh - 3 ? '#5a7a5a' : null))
+    R(g, '#a0bc9a', px + 1, py - 7, 3, 1)
+    R(g, '#a0bc9a', px + 9, py - 10, 3, 1)
+  }
+  function spinifex(g, px, py, x, y) {
+    if (x !== undefined) redEarth(g, px, py, x, y)
+    shadow(g, px + 2, py + 14, 12)
+    disc(g, px + 1, py + 5, 14, 10, '#a8a850', (r, h) => (r > h - 3 ? '#7a8038' : null))
+    for (let k = 2; k < 14; k += 3) { R(g, '#c8c870', px + k, py + 3 + (k % 2), 1, 4); R(g, OUT, px + k, py + 2 + (k % 2), 1, 1) }
+  }
+  const RED_ROCK = { base: '#b8582e', dark: '#8a3a1e', light: '#d8784a' }
+  function redRock(g, px, py, x, y) {
+    redEarth(g, px, py, x, y)
+    boulder(g, px, py, RED_ROCK)
+  }
+  const OUTBACK_EDGE = borderTile(redEarth, [
+    [55, (g, px, py) => gumTree(g, px, py)],
+    [25, (g, px, py) => boulder(g, px, py, RED_ROCK)],
+    [20, (g, px, py) => spinifex(g, px, py)],
+  ])
+  // Wide gum-wood floorboards.
+  function gumBoards(g, px, py, x, y) {
+    const tones = ['#d0aa7a', '#c09868', '#d8b282']
+    for (let k = 0; k < 3; k++) {
+      const bx = k * 5 + (k ? 1 : 0)
+      R(g, tones[(x + k) % 3], px + bx, py, k === 2 ? T - bx : 5, T)
+      R(g, '#8a6a48', px + bx + (k === 2 ? T - bx - 1 : 4), py, 1, T)
+    }
+    R(g, '#8a6a48', px, py + ((x * 7 + y * 5) % 16), 5, 1)
+  }
+
+  // Mbuyu Village (East Africa): golden grass, red earth paths, acacias, baobabs and a waterhole.
+  function savannaGrass(g, px, py, x, y) {
+    R(g, '#d8b860', px, py, T, T)
+    for (let i = 0; i < 5; i++) {
+      const h = hash(x, y, i + 190)
+      const bx = px + 1 + (h % 13)
+      const by = py + 1 + ((h >>> 5) % 12)
+      R(g, i % 2 ? '#b8963e' : '#e8d080', bx, by, 1, 3)
+      R(g, '#c8a048', bx + 1, by + 1, 1, 2)
+    }
+  }
+  function savannaFlowers(g, px, py, x, y) {
+    savannaGrass(g, px, py, x, y)
+    for (let i = 0; i < 3; i++) {
+      const h = hash(x, y, i + 7)
+      const fx = px + 3 + (h % 10)
+      const fy = py + 3 + ((h >>> 5) % 10)
+      R(g, '#6a8a38', fx, fy + 1, 1, 2)
+      R(g, i % 2 ? '#e8583a' : '#f0a028', fx - 1, fy, 3, 1)
+      R(g, i % 2 ? '#e8583a' : '#f0a028', fx, fy - 1, 1, 1)
+    }
+  }
+  function laterite(g, px, py, x, y, at) {
+    R(g, '#c0643a', px, py, T, T)
+    for (let i = 0; i < 4; i++) {
+      const h = hash(x, y, i + 195)
+      R(g, i % 2 ? '#a8522e' : '#d47a4a', px + (h % 13), py + ((h >>> 5) % 15), 2, 1)
+    }
+    fringe(g, px, py, x, y, at, '#d8b860', '#b89040')
+  }
+  const WATERHOLE = { deep: '#4a7a90', wave: '#6a9ab0', bank: '#8a5a38', bankDark: '#6a4024', bankLow: '#a87a50' }
+  function waterhole(g, px, py, x, y, at, time) { water(g, px, py, x, y, at, time, WATERHOLE) }
+  function acacia(g, px, py) {
+    R(g, 'rgba(20,10,0,0.22)', px - 1, py + 13, 18, 3)
+    R(g, OUT, px + 7, py + 1, 3, 15)
+    R(g, '#5a3a24', px + 8, py + 1, 1, 14)
+    R(g, OUT, px + 3, py - 1, 5, 2)
+    R(g, OUT, px + 9, py - 2, 5, 2)
+    R(g, OUT, px - 3, py - 7, 22, 6)
+    R(g, '#6a8a3a', px - 2, py - 6, 20, 4)
+    R(g, '#8aaa4a', px, py - 6, 12, 1)
+    R(g, '#4a6a2a', px - 2, py - 3, 20, 1)
+  }
+  function baobab(g, px, py) {
+    R(g, 'rgba(20,10,0,0.22)', px, py + 13, 16, 3)
+    R(g, OUT, px + 3, py - 2, 10, 18)
+    R(g, '#9a8070', px + 4, py - 2, 8, 17)
+    R(g, '#b8a090', px + 5, py - 1, 2, 14)
+    R(g, '#7a6050', px + 10, py, 1, 14)
+    for (const [bx, by] of [[1, -6], [6, -8], [11, -6]]) {
+      R(g, OUT, px + bx, py + by, 4, 7)
+      R(g, '#8a7060', px + bx + 1, py + by + 1, 2, 6)
+      disc(g, px + bx - 3, py + by - 5, 10, 6, '#6a8a3a')
+    }
+  }
+  function termiteMound(g, px, py) {
+    R(g, 'rgba(20,10,0,0.22)', px + 2, py + 13, 12, 3)
+    for (let r = 0; r < 18; r++) {
+      const w = 2 + Math.round(r * 0.55)
+      R(g, OUT, px + 8 - w - 1, py - 3 + r, w * 2 + 2, 1)
+      R(g, r % 5 ? '#b8784a' : '#a0643a', px + 8 - w, py - 3 + r, w * 2, 1)
+    }
+    R(g, '#d0905a', px + 6, py + 2, 2, 8)
+  }
+  const SAVANNA_EDGE = borderTile(savannaGrass, [
+    [45, (g, px, py) => acacia(g, px, py)],
+    [35, (g, px, py) => baobab(g, px, py)],
+    [20, (g, px, py) => termiteMound(g, px, py)],
+  ])
+  function thornBush(g, px, py, x, y) {
+    savannaGrass(g, px, py, x, y)
+    shadow(g, px + 2, py + 14, 13)
+    disc(g, px + 1, py + 3, 14, 12, '#7a8a48', (r, h) => (r > h - 4 ? '#5a6a34' : null))
+    R(g, '#9aaa5a', px + 4, py + 5, 4, 2)
+    R(g, '#f0f0e0', px + 9, py + 6, 1, 1)
+    R(g, '#f0f0e0', px + 5, py + 9, 1, 1)
+  }
+  function granite(g, px, py, x, y) {
+    savannaGrass(g, px, py, x, y)
+    boulder(g, px, py, { base: '#a89a88', dark: '#7a6e60', light: '#d0c4b4' })
+  }
+  // Smoothed earth with a woven mat pattern.
+  function wovenMat(g, px, py, x, y) {
+    R(g, '#b88a58', px, py, T, T)
+    for (let k = 0; k < 4; k++) {
+      for (let j = 0; j < 4; j++) {
+        const on = (k + j + x + y) % 2
+        R(g, on ? '#d0a46a' : '#a87a4a', px + k * 4, py + j * 4, on ? 4 : 1, on ? 1 : 4)
+      }
+    }
+    if ((x + y) % 3 === 0) R(g, '#8a3a2a', px, py + 7, T, 1)
+  }
+
   // Each theme swaps some tile letters for its own art; anything it doesn't list looks like the meadow.
   const THEMES = {
     blossom: { g: blossomGrass, ',': blossomFlowers, '=': flagstones, t: BLOSSOM_EDGE, w: koiPond, b: azalea, '.': tatami },
     seaside: { g: sand, ',': beachFlowers, '=': cobbles, t: SEASIDE_EDGE, w: sea, p: pier, b: shrub, o: beachRock, '.': terracotta },
     desert: { g: dune, ',': dryTuft, '=': clay, t: DESERT_EDGE, w: oasis, b: cactus, o: sandstone, '.': mosaic },
+    jade: { g: jadeGrass, ',': peonies, '=': greyBricks, t: JADE_EDGE, w: harbour, p: planks(harbour, jadeGrass), b: peonyBush, '.': lacquer },
+    dutch: { ',': tulipField, '=': klinkers, t: DUTCH_EDGE, w: canal, p: planks(canal, grass), '.': delft },
+    outback: { g: redEarth, ',': wattleTuft, '=': dirtTrack, t: OUTBACK_EDGE, w: billabong, b: spinifex, o: redRock, '.': gumBoards },
+    savanna: { g: savannaGrass, ',': savannaFlowers, '=': laterite, t: SAVANNA_EDGE, w: waterhole, b: thornBush, o: granite, '.': wovenMat },
   }
 
   // ---------- indoor tiles ----------
@@ -924,6 +1252,145 @@ const Art = (() => {
         R(g, '#a87848', px + W / 2 - 1, py - 3, 2, 8) // an oar
       },
     },
+    // Captain Marina's sailing boat, the Golden Gull, bobbing at the end of the pier
+    ship: {
+      draw(g, px, py, W, H, f) {
+        const t = f.time || 0
+        const y0 = py + 15 + Math.round(Math.sin(t * 2) * 1)
+        const mx = px + 22
+        R(g, 'rgba(10,30,60,0.35)', px + 2, y0 + 11, W - 4, 3)
+        // mast and flag
+        R(g, OUT, mx - 1, y0 - 44, 3, 45)
+        R(g, '#8a5a30', mx, y0 - 43, 1, 43)
+        R(g, OUT, mx + 1, y0 - 45, 8, 5)
+        R(g, '#e04848', mx + 2, y0 - 44, 6, 3)
+        R(g, '#e04848', mx + 8, y0 - 43 + (Math.sin(t * 6) > 0 ? 1 : 0), 1, 2)
+        // the mainsail, with a golden gull on it
+        for (let r = 0; r < 30; r++) {
+          const w = Math.floor(r * 0.6) + 1
+          R(g, OUT, mx - w - 1, y0 - 40 + r, 1, 1)
+          R(g, '#fbf8ee', mx - w, y0 - 40 + r, w, 1)
+        }
+        R(g, '#e4dccc', mx - 2, y0 - 30, 1, 20)
+        R(g, OUT, mx - 20, y0 - 10, 21, 2)
+        R(g, '#e8b830', mx - 10, y0 - 22, 5, 1)
+        R(g, '#e8b830', mx - 11, y0 - 23, 1, 1)
+        R(g, '#e8b830', mx - 5, y0 - 23, 1, 1)
+        // the jib, out to the bow
+        for (let r = 0; r < 30; r++) {
+          const w = Math.floor(r * 0.65)
+          if (w > 0) { R(g, '#f0ece0', mx + 2, y0 - 38 + r, w, 1); R(g, OUT, mx + 2 + w, y0 - 38 + r, 1, 1) }
+        }
+        // Captain Marina at the helm
+        character(g, 'marina', 'left', 0, px + 1, y0 - 14)
+        // the hull
+        for (let r = 0; r < 11; r++) {
+          const l = px + Math.floor(r * 0.4)
+          const rt = px + W - Math.floor(r * 1.1) - (r > 6 ? r - 6 : 0)
+          const c = r === 0 ? OUT : r < 3 ? '#b06a38' : r === 3 ? '#e8b830' : r < 6 ? '#f4f0e8' : r < 10 ? '#3a5a9a' : OUT
+          R(g, OUT, l, y0 + r, rt - l, 1)
+          if (c !== OUT) R(g, c, l + 1, y0 + r, rt - l - 2, 1)
+        }
+        R(g, OUT, px + W - 7, y0 - 4, 7, 5)
+        R(g, '#b06a38', px + W - 6, y0 - 3, 5, 3)
+        R(g, OUT, px, y0 - 3, 5, 4)
+        R(g, '#b06a38', px + 1, y0 - 2, 3, 2)
+        for (const x of [px + 14, px + 26]) { R(g, OUT, x, y0 + 4, 4, 2); R(g, '#7ab0e0', x + 1, y0 + 4, 2, 1) }
+        R(g, 'rgba(255,255,255,0.55)', px + 1, y0 + 10, W - 4, 1)
+      },
+    },
+    // A red lantern hanging from a dark wooden post
+    redlantern: {
+      draw(g, px, py) {
+        shadow(g, px + 3, py + 14, 10)
+        R(g, OUT, px + 4, py + 12, 9, 4)
+        R(g, '#8a8a90', px + 5, py + 13, 7, 1)
+        R(g, OUT, px + 7, py - 2, 3, 15)
+        R(g, '#5a3020', px + 8, py - 1, 1, 13)
+        R(g, OUT, px + 7, py - 12, 3, 4)
+        blob(g, px + 3, py - 10, 11, 10, '#e03030')
+        R(g, '#a81818', px + 6, py - 9, 1, 8)
+        R(g, '#a81818', px + 10, py - 9, 1, 8)
+        R(g, '#ff8a50', px + 7, py - 7, 3, 3)
+        R(g, '#e8b830', px + 5, py - 11, 7, 2)
+        R(g, '#e8b830', px + 5, py - 1, 7, 1)
+        R(g, '#e8b830', px + 8, py, 1, 3)
+      },
+    },
+    // A Dutch windmill with turning sails
+    windmill: {
+      draw(g, px, py, W, H, f) {
+        const t = f.time || 0
+        const cx = px + W / 2
+        R(g, 'rgba(20,10,0,0.25)', px + 4, py + H - 2, W - 8, 4)
+        for (let r = 0; r < 40; r++) {
+          const w = Math.round(9 + r * 0.32)
+          R(g, OUT, cx - w - 1, py + 8 + r, w * 2 + 2, 1)
+          R(g, r % 6 === 5 ? '#4a3a2e' : '#6a5040', cx - w, py + 8 + r, w * 2, 1)
+          R(g, '#8a6a52', cx - w + 2, py + 8 + r, 3, 1)
+        }
+        R(g, '#f4f0e4', cx - 1, py + 9, 2, 38)
+        // the stage around the middle
+        R(g, OUT, cx - 22, py + 29, 44, 4)
+        R(g, '#a07a52', cx - 21, py + 30, 42, 2)
+        for (let x = cx - 20; x < cx + 20; x += 5) R(g, OUT, x, py + 32, 1, 5)
+        // windows and door
+        R(g, OUT, cx - 4, py + 18, 8, 8)
+        R(g, '#f4f4ee', cx - 3, py + 19, 6, 6)
+        R(g, '#4a6a8a', cx - 2, py + 20, 4, 4)
+        R(g, OUT, cx - 5, py + H - 13, 10, 13)
+        R(g, '#2a6a4a', cx - 4, py + H - 12, 8, 12)
+        R(g, '#f4f4ee', cx - 4, py + H - 12, 8, 1)
+        // the cap
+        R(g, OUT, cx - 11, py + 1, 22, 9)
+        R(g, '#3a3a42', cx - 10, py + 2, 20, 7)
+        R(g, '#5a5a62', cx - 10, py + 2, 20, 1)
+        // four sails, turning
+        const hx = cx
+        const hy = py + 6
+        for (let k = 0; k < 4; k++) {
+          const a = t * 0.9 + (k * Math.PI) / 2
+          const ca = Math.cos(a)
+          const sa = Math.sin(a)
+          for (let s = 3; s < 30; s++) R(g, OUT, Math.round(hx + ca * s) - 1, Math.round(hy + sa * s) - 1, 2, 2)
+          for (let s = 8; s < 30; s += 1) {
+            for (let k2 = 1; k2 < 6; k2++) {
+              const x = Math.round(hx + ca * s - sa * k2)
+              const y = Math.round(hy + sa * s + ca * k2)
+              R(g, (s + k2) % 3 ? '#f4f0e4' : '#c8bca8', x, y, 1, 1)
+            }
+          }
+        }
+        R(g, OUT, hx - 2, hy - 2, 5, 5)
+        R(g, '#e8b830', hx - 1, hy - 1, 3, 3)
+      },
+    },
+    // An outback windpump: a lattice tower with a spinning wheel on top
+    windpump: {
+      draw(g, px, py, W, H, f) {
+        const t = f.time || 0
+        shadow(g, px + 2, py + 14, 12)
+        for (let r = 0; r < 38; r++) {
+          const y = py + 15 - r
+          const lx = px + 3 + Math.floor(r * 0.12)
+          const rx = px + 12 - Math.floor(r * 0.12)
+          R(g, OUT, lx, y, 1, 1)
+          R(g, OUT, rx, y, 1, 1)
+          if (r % 8 === 0) R(g, '#9a9a98', lx, y, rx - lx, 1)
+          if (r % 8 === 4) { R(g, '#9a9a98', lx + 2, y, 1, 1); R(g, '#9a9a98', rx - 2, y, 1, 1); R(g, '#9a9a98', px + 7, y, 2, 1) }
+        }
+        const hx = px + 8
+        const hy = py - 25
+        R(g, '#c8c8c0', hx, hy - 1, 9, 2)
+        R(g, OUT, hx + 8, hy - 5, 4, 8)
+        R(g, '#d84a3a', hx + 9, hy - 4, 2, 6)
+        for (let k = 0; k < 10; k++) {
+          const a = t * 4 + (k * Math.PI) / 5
+          for (let s = 2; s < 8; s++) R(g, s > 5 ? '#e8e8e0' : '#a8a8a0', Math.round(hx + Math.cos(a) * s), Math.round(hy + Math.sin(a) * s), 1, 1)
+        }
+        R(g, OUT, hx - 1, hy - 1, 3, 3)
+      },
+    },
     well: {
       draw(g, px, py) {
         shadow(g, px + 1, py + 14, 15)
@@ -1149,6 +1616,214 @@ const Art = (() => {
       R(g, shade(accent, 0.7), dx + 3, py + H - 23, 10, 2)
       R(g, '#f0c840', dx + 10, py + H - 12, 1, 2)
     },
+
+    // Chinese: cream walls between red pillars, a curved tiled roof with upturned eaves and a
+    // gold ridge, round moon windows, a red door with gold studs and red banners beside it
+    chinese(g, px, py, W, H, f) {
+      const roof = f.roof || '#2e7a5a'
+      const dx = px + (f.door ?? 2) * T
+      const tiles = W / T
+      R(g, 'rgba(20,10,0,0.22)', px + 2, py + H, W, 3)
+      R(g, OUT, px + 2, py + 24, W - 4, H - 24)
+      R(g, '#f2ead8', px + 3, py + 25, W - 6, H - 26)
+      for (const x of [px + 3, px + W - 7, dx - 2, dx + 14]) { R(g, '#c8302a', x, py + 26, 4, H - 31); R(g, '#e85040', x, py + 26, 1, H - 31) }
+      R(g, '#8a8a90', px + 1, py + H - 5, W - 2, 5)
+      R(g, '#a8a8b0', px + 1, py + H - 5, W - 2, 1)
+      // the roof: dark tiles in ridges, upturned at both ends
+      R(g, OUT, px - 5, py + 2, W + 10, 24)
+      R(g, roof, px - 4, py + 3, W + 8, 22)
+      for (let x = px - 2; x < px + W + 4; x += 4) R(g, shade(roof, 0.72), x, py + 5, 1, 18)
+      R(g, shade(roof, 1.3), px - 4, py + 3, W + 8, 2)
+      R(g, shade(roof, 0.55), px - 4, py + 23, W + 8, 2)
+      R(g, OUT, px - 10, py + 16, 7, 6)
+      R(g, roof, px - 9, py + 17, 5, 4)
+      R(g, OUT, px - 12, py + 12, 4, 6)
+      R(g, OUT, px + W + 3, py + 16, 7, 6)
+      R(g, roof, px + W + 4, py + 17, 5, 4)
+      R(g, OUT, px + W + 8, py + 12, 4, 6)
+      // the ridge along the top, with gold curls at the ends
+      R(g, OUT, px + 2, py - 2, W - 4, 6)
+      R(g, shade(roof, 0.8), px + 3, py - 1, W - 6, 4)
+      R(g, '#e8b830', px + 3, py - 1, W - 6, 1)
+      for (const x of [px + 1, px + W - 6]) { R(g, OUT, x, py - 6, 5, 5); R(g, '#e8b830', x + 1, py - 5, 3, 3) }
+      R(g, '#c8302a', px + 2, py + 25, W - 4, 2) // a red beam under the eaves
+      // round moon windows with a lattice
+      for (const d of [1, tiles - 2]) {
+        if (d === f.door) continue
+        const cx = px + d * T + 8
+        const cy = py + 38
+        disc(g, cx - 6, cy - 6, 12, 12, '#4a3428')
+        R(g, '#d8a860', cx - 5, cy, 10, 1)
+        R(g, '#d8a860', cx, cy - 5, 1, 10)
+        R(g, '#d8a860', cx - 3, cy - 3, 6, 6)
+        R(g, '#4a3428', cx - 2, cy - 2, 4, 4)
+      }
+      // red door with gold studs, red banners each side and a lantern
+      R(g, OUT, dx + 1, py + H - 26, 14, 26)
+      R(g, '#c8302a', dx + 2, py + H - 25, 12, 25)
+      R(g, '#9a2018', dx + 8, py + H - 25, 1, 25)
+      for (let sy = py + H - 22; sy < py + H - 3; sy += 5) { R(g, '#e8b830', dx + 4, sy, 1, 1); R(g, '#e8b830', dx + 11, sy, 1, 1) }
+      for (const bx of [dx - 6, dx + 17]) {
+        R(g, OUT, bx, py + 29, 5, 20)
+        R(g, '#e03838', bx + 1, py + 30, 3, 18)
+        for (let sy = py + 32; sy < py + 46; sy += 4) R(g, '#f0c840', bx + 2, sy, 1, 2)
+      }
+      R(g, OUT, dx + 5, py + 27, 6, 7)
+      R(g, '#e03030', dx + 6, py + 28, 4, 5)
+      R(g, '#f0c840', dx + 7, py + 33, 2, 2)
+    },
+
+    // Dutch: a brick house with a stepped gable, white window frames, green shutters and a green door
+    dutch(g, px, py, W, H, f) {
+      const roof = f.roof || '#a83a2a'
+      const dx = px + (f.door ?? 2) * T
+      const tiles = W / T
+      const cx = px + W / 2
+      R(g, 'rgba(20,10,0,0.22)', px + 2, py + H, W, 3)
+      // the roof behind the gable
+      R(g, OUT, px, py + 8, W, 13)
+      R(g, roof, px + 1, py + 9, W - 2, 11)
+      for (let y = py + 11; y < py + 20; y += 3) R(g, shade(roof, 0.75), px + 1, y, W - 2, 1)
+      // brick front
+      R(g, OUT, px + 2, py + 18, W - 4, H - 18)
+      R(g, '#a8503a', px + 3, py + 19, W - 6, H - 21)
+      for (let y = py + 21, row = 0; y < py + H - 4; y += 3, row++) {
+        R(g, '#8a3a2a', px + 3, y, W - 6, 1)
+        for (let x = px + 5 + (row % 2) * 3; x < px + W - 4; x += 6) R(g, '#8a3a2a', x, y + 1, 1, 2)
+      }
+      // the stepped gable, with white edging and an attic window
+      for (let k = 0; k < 4; k++) {
+        const w = W - 20 - k * 14
+        if (w < 10) break
+        const x = cx - w / 2
+        const y = py + 14 - k * 5
+        R(g, OUT, x - 1, y - 1, w + 2, 6)
+        R(g, '#a8503a', x, y, w, 5)
+        R(g, '#f0ece0', x, y, w, 1)
+      }
+      R(g, OUT, cx - 4, py + 6, 8, 8)
+      R(g, '#f4f4ee', cx - 3, py + 7, 6, 6)
+      R(g, '#4a6a8a', cx - 2, py + 8, 4, 4)
+      // white-framed windows with green shutters
+      for (const d of [1, tiles - 2]) {
+        if (d === f.door) continue
+        const wx = px + d * T
+        R(g, OUT, wx + 2, py + 27, 12, 17)
+        R(g, '#f4f4ee', wx + 3, py + 28, 10, 15)
+        R(g, '#4a6a8a', wx + 4, py + 29, 8, 6)
+        R(g, '#4a6a8a', wx + 4, py + 36, 8, 6)
+        R(g, '#a8d0e8', wx + 4, py + 29, 3, 1)
+        for (const sx of [wx, wx + 14]) { R(g, OUT, sx - 1, py + 27, 3, 17); R(g, '#2a6a4a', sx, py + 28, 1, 15) }
+        R(g, '#e83a3a', wx + 4, py + 43, 2, 1)
+        R(g, '#f8d838', wx + 7, py + 43, 2, 1)
+        R(g, '#e83a3a', wx + 10, py + 43, 2, 1)
+      }
+      // a green door in a white frame, with a fanlight
+      R(g, OUT, dx + 2, py + H - 27, 12, 27)
+      R(g, '#f4f4ee', dx + 3, py + H - 26, 10, 26)
+      R(g, '#2a6a4a', dx + 4, py + H - 21, 8, 21)
+      R(g, '#3a8a5a', dx + 4, py + H - 21, 8, 1)
+      R(g, '#a8d0e8', dx + 5, py + H - 25, 6, 3)
+      R(g, '#f0c840', dx + 10, py + H - 11, 1, 2)
+      R(g, '#5a5a60', px + 2, py + H - 3, W - 4, 3)
+    },
+
+    // Queenslander: a timber house up on stilts, with a veranda, white railings, lattice
+    // underneath, a corrugated iron roof and stairs down to the ground
+    queenslander(g, px, py, W, H, f) {
+      const roof = f.roof || '#9aa4a8'
+      const dx = px + (f.door ?? 2) * T
+      const tiles = W / T
+      R(g, 'rgba(20,10,0,0.22)', px + 2, py + H, W, 3)
+      // lattice and stilts under the house
+      R(g, OUT, px + 3, py + H - 15, W - 6, 15)
+      R(g, '#4a3428', px + 4, py + H - 14, W - 8, 14)
+      for (let i = 0; i < W - 8; i += 4) for (let j = 0; j < 13; j += 4) { R(g, '#e8e0d0', px + 4 + i, py + H - 14 + j, 2, 1); R(g, '#e8e0d0', px + 6 + i, py + H - 12 + j, 2, 1) }
+      for (let x = px + 4; x < px + W - 4; x += 18) R(g, '#f0ece4', x, py + H - 14, 2, 14)
+      // weatherboard walls
+      R(g, OUT, px + 2, py + 21, W - 4, H - 35)
+      R(g, '#f2e8c8', px + 3, py + 22, W - 6, H - 37)
+      for (let y = py + 24; y < py + H - 15; y += 3) R(g, '#d8cca8', px + 3, y, W - 6, 1)
+      // the veranda: floor, white posts and railing
+      R(g, '#8a6a4a', px + 2, py + H - 16, W - 4, 2)
+      R(g, '#f8f8f4', px + 3, py + H - 23, W - 6, 1)
+      for (let x = px + 4; x < px + W - 4; x += 3) R(g, '#f8f8f4', x, py + H - 22, 1, 6)
+      for (let x = px + 3; x < px + W - 3; x += 19) R(g, '#f8f8f4', x, py + 24, 2, H - 40)
+      // windows with little awnings
+      for (const d of [1, tiles - 2]) {
+        if (d === f.door) continue
+        const wx = px + d * T
+        R(g, OUT, wx + 3, py + 27, 10, 10)
+        R(g, '#a8d0e8', wx + 4, py + 28, 8, 8)
+        R(g, '#d8f2ff', wx + 4, py + 28, 8, 2)
+        R(g, '#7a5a3a', wx + 7, py + 28, 2, 8)
+        R(g, OUT, wx + 2, py + 25, 12, 3)
+        R(g, '#3a7a6a', wx + 3, py + 25, 10, 2)
+      }
+      // corrugated iron roof
+      R(g, OUT, px - 4, py + 2, W + 8, 22)
+      R(g, roof, px - 3, py + 3, W + 6, 20)
+      for (let x = px - 2; x < px + W + 3; x += 3) R(g, shade(roof, 0.78), x, py + 4, 1, 18)
+      R(g, shade(roof, 1.28), px - 3, py + 3, W + 6, 1)
+      R(g, shade(roof, 0.62), px - 3, py + 21, W + 6, 2)
+      R(g, OUT, px + 10, py - 1, W - 20, 4)
+      R(g, shade(roof, 1.1), px + 11, py, W - 22, 2)
+      // the door up on the veranda, and wooden stairs down to the ground
+      R(g, OUT, dx + 3, py + 25, 10, H - 41)
+      R(g, '#3a7a6a', dx + 4, py + 26, 8, H - 42)
+      R(g, '#a8d0e8', dx + 5, py + 27, 6, 4)
+      R(g, '#f0c840', dx + 10, py + 36, 1, 2)
+      R(g, OUT, dx + 2, py + H - 15, 12, 15)
+      R(g, '#b08458', dx + 3, py + H - 14, 10, 14)
+      for (let y = py + H - 12; y < py + H; y += 3) R(g, '#7a5434', dx + 3, y, 10, 1)
+    },
+
+    // Rondavel: a round house with painted earth walls and a tall cone of thatch
+    rondavel(g, px, py, W, H, f) {
+      const thatch = f.roof || '#c8a050'
+      const dx = px + (f.door ?? 2) * T
+      const tiles = W / T
+      const cx = px + W / 2
+      R(g, 'rgba(20,10,0,0.22)', px + 6, py + H, W - 12, 3)
+      // walls, shaded at the sides to look round
+      blob(g, px + 5, py + 26, W - 10, H - 26, '#c8885a')
+      R(g, '#a86a40', px + 6, py + 27, 7, H - 28)
+      R(g, '#a86a40', px + W - 13, py + 27, 7, H - 28)
+      R(g, '#dca070', px + 20, py + 27, 10, H - 28)
+      // a painted band of triangles
+      R(g, '#f0e0c0', px + 6, py + 39, W - 12, 1)
+      R(g, '#f0e0c0', px + 6, py + 45, W - 12, 1)
+      for (let x = px + 7; x < px + W - 11; x += 6) {
+        R(g, '#7a3a20', x, py + 41, 5, 1)
+        R(g, '#7a3a20', x + 1, py + 42, 3, 1)
+        R(g, '#7a3a20', x + 2, py + 43, 1, 1)
+      }
+      // the thatched cone
+      for (let r = 0; r < 38; r++) {
+        const w = Math.round((r / 38) * (W / 2 + 5)) + 2
+        const y = py - 8 + r
+        R(g, OUT, cx - w - 1, y, w * 2 + 2, 1)
+        R(g, r % 4 === 0 ? shade(thatch, 0.8) : thatch, cx - w, y, w * 2, 1)
+      }
+      for (let k = -4; k <= 4; k++) R(g, shade(thatch, 0.7), cx + k * 5, py + 6 + Math.abs(k), 1, 22 - Math.abs(k) * 2)
+      R(g, shade(thatch, 1.25), cx - 8, py + 4, 4, 1)
+      for (let x = cx - W / 2 - 6; x < cx + W / 2 + 6; x += 3) R(g, OUT, x, py + 30, 2, 2 + (x % 2))
+      R(g, OUT, cx - 2, py - 13, 4, 6)
+      R(g, '#8a6a30', cx - 1, py - 12, 2, 5)
+      // small round windows and a wooden door
+      for (const d of [1, tiles - 2]) {
+        if (d === f.door) continue
+        const wx = px + d * T
+        R(g, OUT, wx + 5, py + 47, 7, 7)
+        R(g, '#3a2418', wx + 6, py + 48, 5, 5)
+      }
+      R(g, OUT, dx + 3, py + H - 22, 10, 22)
+      R(g, OUT, dx + 5, py + H - 24, 6, 2)
+      R(g, '#6a4428', dx + 4, py + H - 21, 8, 21)
+      R(g, '#6a4428', dx + 6, py + H - 23, 4, 2)
+      R(g, '#4a2e18', dx + 7, py + H - 21, 1, 21)
+      R(g, '#f0c840', dx + 10, py + H - 11, 1, 2)
+    },
   }
 
   function furniture(g, f, px, py) {
@@ -1313,6 +1988,46 @@ const Art = (() => {
     yusuf: { H: '#3a2a20', h: '#1e140c', i: '#6a5040', R: '#3a2a20', D: '#3a6ac0', d: '#244a90', l: '#7aa0e8', lower: 'shorts', S: '#c88a5a', s: '#a86a40', hair: 'short' },
     pip: { H: '#6a4a2a', h: '#48301a', i: '#9a7048', R: '#6a4a2a', D: '#4a9a5a', d: '#2e6a3c', l: '#7ac88a', lower: 'shorts', hair: 'short' },
     gran: { H: '#d8d8e0', h: '#a8a8b4', i: '#ffffff', R: '#d8d8e0', D: '#7a5aa0', d: '#583c7c', l: '#a888c8' },
+
+    // ===== Chapter 2 =====
+    // Captain Marina of the Golden Gull, in her navy coat
+    marina: { H: '#c86a30', h: '#904418', i: '#f09858', R: '#f8f8f4', D: '#2a3a6a', d: '#1a2448', l: '#f8f8f4', S: '#eab894', s: '#c8906a' },
+    // Jade Harbour
+    mei: { H: '#1e1a24', h: '#0e0a14', i: '#4a4460', R: '#e03838', D: '#e03838', d: '#a82828', l: '#f8c040', S: '#f4d2a8', s: '#d8ac80' },
+    lin: { H: '#2a2030', h: '#16101c', i: '#5a5070', R: '#f0c828', D: '#3aa880', d: '#2a7a5a', l: '#8ad8b8', S: '#f4d2a8', s: '#d8ac80' },
+    wei: { H: '#1e1a24', h: '#0e0a14', i: '#4a4460', R: '#1e1a24', D: '#3a5ab0', d: '#243c80', l: '#7a9ae0', lower: 'shorts', hair: 'short', S: '#f4d2a8', s: '#d8ac80' },
+    wong: { H: '#4a4448', h: '#2a2428', i: '#7a7478', R: '#e8b830', D: '#c8302a', d: '#8a1a18', l: '#f07060', S: '#f4d2a8', s: '#d8ac80' },
+    xiao: { H: '#1e1a24', h: '#0e0a14', i: '#4a4460', R: '#1e1a24', D: '#f0c828', d: '#c09818', l: '#fff0a0', lower: 'shorts', hair: 'short', S: '#f4d2a8', s: '#d8ac80' },
+    zhou: { H: '#c8c8cc', h: '#98989c', i: '#f0f0f4', R: '#3a5a9a', D: '#3a5a9a', d: '#243e70', l: '#7a9ad0', S: '#f4d2a8', s: '#d8ac80' },
+    fang: { H: '#2a2030', h: '#16101c', i: '#5a5070', R: '#f070a0', D: '#9a4ac8', d: '#6a2a98', l: '#c88af0', S: '#f4d2a8', s: '#d8ac80' },
+    mrli: { H: '#2a2428', h: '#161014', i: '#5a5458', R: '#2a2428', D: '#5a5a62', d: '#3a3a42', l: '#8a8a94', lower: 'shorts', hair: 'short', S: '#f4d2a8', s: '#d8ac80' },
+    // Bloemendam
+    sanne: { H: '#f0d070', h: '#c0a040', i: '#fff4b0', R: '#f08828', D: '#3a6ab0', d: '#244a88', l: '#7aa0e8' },
+    daan: { H: '#e8c060', h: '#b89038', i: '#fff0b0', R: '#e8c060', D: '#f08828', d: '#b8601a', l: '#f8b870', lower: 'shorts', hair: 'short' },
+    fenna: { H: '#c86a30', h: '#904418', i: '#f09858', R: '#f8f8f4', D: '#e03838', d: '#a82828', l: '#f88080' },
+    joke: { H: '#e0e0e4', h: '#b0b0b8', i: '#ffffff', R: '#3a6ab0', D: '#3a6ab0', d: '#244a88', l: '#7aa0e8' },
+    pim: { H: '#f0d070', h: '#c0a040', i: '#fff4b0', R: '#f0d070', D: '#3aa848', d: '#2a7a34', l: '#8ad878', lower: 'shorts', hair: 'short' },
+    bas: { H: '#8a6a4a', h: '#5e462e', i: '#b8987a', R: '#8a6a4a', D: '#3a5a8a', d: '#243e68', l: '#6a8ab8', lower: 'shorts', hair: 'short' },
+    noor: { H: '#5a3418', h: '#3a1e0a', i: '#8a5a30', R: '#f8f8f4', D: '#f070a0', d: '#c04878', l: '#ffb0cc' },
+    bakker: { H: '#d8d4cc', h: '#a8a49c', i: '#ffffff', R: '#d8d4cc', D: '#f4f4ee', d: '#c8c8c0', l: '#ffffff', lower: 'shorts', hair: 'short' },
+    // Wattle Creek
+    ruby: { H: '#d0582c', h: '#983818', i: '#f08850', R: '#f0c828', D: '#3aa848', d: '#2a7a34', l: '#8ad878' },
+    jack: { H: '#e8c060', h: '#b89038', i: '#fff0b0', R: '#e8c060', D: '#3a78c8', d: '#2458a0', l: '#7ab0f0', lower: 'shorts', hair: 'short' },
+    kirra: { H: '#1a1210', h: '#0a0604', i: '#4a3428', R: '#f0c828', D: '#e8803a', d: '#b8581a', l: '#f8b070', S: '#8a5a3a', s: '#6a4028' },
+    ray: { H: '#d8d4cc', h: '#a8a49c', i: '#ffffff', R: '#d8d4cc', D: '#8a6a4a', d: '#5e462e', l: '#b8987a', lower: 'shorts', hair: 'short', S: '#8a5a3a', s: '#6a4028' },
+    shaz: { H: '#e8c060', h: '#b89038', i: '#fff0b0', R: '#e85a8a', D: '#e85a8a', d: '#b03860', l: '#f8a0c0' },
+    mia: { H: '#3a2010', h: '#200e04', i: '#6a4020', R: '#f0c828', D: '#f0c828', d: '#c09818', l: '#fff0a0' },
+    josh: { H: '#8a5a30', h: '#5e3c1c', i: '#b8865a', R: '#8a5a30', D: '#3aa848', d: '#2a7a34', l: '#8ad878', lower: 'shorts', hair: 'short' },
+    // Mbuyu Village
+    amani: { H: '#140c08', h: '#060302', i: '#3a2a20', R: '#f0c828', D: '#e8803a', d: '#b8581a', l: '#f8b070', S: '#7a4a2c', s: '#5a321c' },
+    zawadi: { H: '#140c08', h: '#060302', i: '#3a2a20', R: '#3aa848', D: '#3aa848', d: '#2a7a34', l: '#8ad878', S: '#6a3e24', s: '#4e2a16' },
+    juma: { H: '#140c08', h: '#060302', i: '#3a2a20', R: '#140c08', D: '#3a5ab0', d: '#243c80', l: '#7a9ae0', lower: 'shorts', hair: 'short', S: '#7a4a2c', s: '#5a321c' },
+    neema: { H: '#140c08', h: '#060302', i: '#3a2a20', R: '#e8803a', D: '#c8302a', d: '#8a1a18', l: '#f07060', S: '#6a3e24', s: '#4e2a16' },
+    baraka: { H: '#140c08', h: '#060302', i: '#3a2a20', R: '#140c08', D: '#f0c828', d: '#c09818', l: '#fff0a0', lower: 'shorts', hair: 'short', S: '#6a3e24', s: '#4e2a16' },
+    rehema: { H: '#c8c4bc', h: '#98948c', i: '#f0ece4', R: '#3a5ab0', D: '#9a4ac8', d: '#6a2a98', l: '#c88af0', S: '#7a4a2c', s: '#5a321c' },
+    imani: { H: '#140c08', h: '#060302', i: '#3a2a20', R: '#f070a0', D: '#f070a0', d: '#c04878', l: '#ffb0cc', S: '#7a4a2c', s: '#5a321c' },
+    tumaini: { H: '#140c08', h: '#060302', i: '#3a2a20', R: '#140c08', D: '#3aa848', d: '#2a7a34', l: '#8ad878', lower: 'shorts', hair: 'short', S: '#6a3e24', s: '#4e2a16' },
+    daudi: { H: '#140c08', h: '#060302', i: '#3a2a20', R: '#140c08', D: '#3a5a8a', d: '#243e68', l: '#6a8ab8', lower: 'shorts', hair: 'short', S: '#7a4a2c', s: '#5a321c' },
   }
   const BASE = { K: OUT, S: '#f8d0b0', s: '#e0a888', E: OUT, W: '#ffffff', P: '#f4a0a0', A: '#f8f4f0', B: '#6a3a24' }
 
@@ -1779,6 +2494,7 @@ const Art = (() => {
     spot: { ...DOG_COLORS, W: '#e8e8ec', w: '#b8b8c4', T: '#3a3a44', t: '#26262e', C: '#58a848' },
     shiba: { ...DOG_COLORS, W: '#f8f2e8', w: '#dcd0c0', T: '#e0883a', t: '#b0602a', C: '#e04848' },
     sandy: { ...DOG_COLORS, W: '#f4e4c4', w: '#d8c098', T: '#d8a868', t: '#b08048', C: '#3a6ac0' },
+    kelpie: { ...DOG_COLORS, W: '#3a3234', w: '#2a2224', T: '#c8843a', t: '#a86428', C: '#3a9ad8' },
   }
 
   function dogSprite(dir, walking, sleeping, coat = 'eddie') {
@@ -1853,7 +2569,196 @@ const Art = (() => {
     R(g, '#e04848', x + 2, y + 7, 2, 1)
   }
 
+  // ---------- the voyage across the sea (Chapter 2's cut scene) ----------
+  // One frame of the scene, t seconds in, on the whole 256 x 224 screen: the boat sails along
+  // with Daisy (and Eddie) aboard, the waves roll past, dolphins leap, and clouds and gulls
+  // drift from left to right.
+  const DOLPHIN_ROWS = [
+    '........KK........',
+    '.......KDK........',
+    '...KKKKDDDKKKKK...',
+    'K.KDDDDDDDDDDDDKK.',
+    'KKDDDDDDDDDDDEDDDK',
+    '.KKLLLLLLLLLLLLKK.',
+    '..K.KKKKKKKKKKK...',
+  ]
+  let dolphinCanvas = null
+  function dolphinSprite() {
+    if (dolphinCanvas) return dolphinCanvas
+    const colors = { K: OUT, D: '#6a8aa8', L: '#dce6ee', E: '#101018' }
+    dolphinCanvas = document.createElement('canvas')
+    dolphinCanvas.width = 18
+    dolphinCanvas.height = DOLPHIN_ROWS.length
+    const c = dolphinCanvas.getContext('2d')
+    DOLPHIN_ROWS.forEach((row, y) => { for (let x = 0; x < 18; x++) if (colors[row[x]]) R(c, colors[row[x]], x, y) })
+    return dolphinCanvas
+  }
+  function cloud(g, x, y, s) {
+    oval(g, x, y + 6 * s, 36 * s, 12 * s, '#ffffff')
+    oval(g, x + 6 * s, y, 16 * s, 14 * s, '#ffffff')
+    oval(g, x + 16 * s, y + 2 * s, 15 * s, 12 * s, '#ffffff')
+    oval(g, x + 3 * s, y + 13 * s, 30 * s, 4 * s, '#dae8f8')
+  }
+  function gull(g, x, y, up) {
+    x = Math.round(x)
+    y = Math.round(y)
+    if (up) {
+      R(g, OUT, x, y, 2, 1); R(g, OUT, x + 2, y + 1, 1, 1); R(g, '#f8f8f8', x + 3, y + 2, 3, 1); R(g, OUT, x + 6, y + 1, 1, 1); R(g, OUT, x + 7, y, 2, 1)
+      R(g, OUT, x + 3, y + 3, 3, 1)
+    } else {
+      R(g, OUT, x, y + 3, 3, 1); R(g, '#f8f8f8', x + 3, y + 2, 3, 2); R(g, OUT, x + 6, y + 3, 3, 1); R(g, OUT, x + 3, y + 4, 3, 1)
+    }
+    R(g, '#f0b030', x + 6, y + 2, 1, 1)
+  }
+  // A dolphin leaping in an arc. Returns nothing if it's under water right now.
+  function leap(g, d, t) {
+    const u = (((t + d.offset) % d.period) + d.period) % d.period / d.air
+    if (u > 1.15) return
+    const k = Math.min(1, u)
+    const x = d.x + k * d.len + t * d.drift
+    const base = d.y
+    if (u <= 1) {
+      const y = base - Math.sin(k * Math.PI) * d.h
+      const ang = Math.atan2(-Math.cos(k * Math.PI) * Math.PI * d.h, d.len)
+      g.save()
+      g.translate(Math.round(x), Math.round(y))
+      g.rotate(ang)
+      if (d.scale !== 1) g.scale(d.scale, d.scale)
+      g.drawImage(dolphinSprite(), -9, -4)
+      g.restore()
+    }
+    // splashes where it leaves and re-enters the water
+    for (const [sx, near] of [[d.x + t * d.drift, k < 0.2], [d.x + d.len + t * d.drift, u > 0.85]]) {
+      if (!near) continue
+      for (let i = 0; i < 5; i++) {
+        const h = hash(i, Math.floor(t * 10), d.y)
+        R(g, '#f8fcff', Math.round(sx - 6 + (h % 12)), base - 2 - ((h >>> 4) % 6), 2, 1)
+      }
+      R(g, '#d8ecff', Math.round(sx - 7), base, 14, 1)
+    }
+  }
+  const DOLPHINS = [
+    { x: 18, y: 134, len: 40, h: 20, air: 1.0, period: 2.4, offset: 0.2, drift: 2, scale: 0.8 },
+    { x: 176, y: 140, len: 44, h: 22, air: 1.1, period: 2.9, offset: 1.5, drift: -3, scale: 0.85 },
+    { x: 150, y: 200, len: 52, h: 30, air: 1.1, period: 3.3, offset: 2.4, drift: -2, scale: 1.2 },
+    { x: 10, y: 206, len: 50, h: 28, air: 1.1, period: 3.7, offset: 0.9, drift: 3, scale: 1.25 },
+  ]
+
+  function voyage(g, t, withEddie) {
+    const W = 256
+    const horizon = 112
+    // sky, lighter toward the horizon, and the sun
+    const sky = ['#4a94e0', '#5aa0e6', '#68aaec', '#78b4f0', '#88bef2', '#9ac8f4', '#acd2f6', '#c0dcf8']
+    sky.forEach((c, i) => R(g, c, 0, i * 14, W, 14))
+    oval(g, 186, 8, 34, 34, '#fff6c8')
+    oval(g, 192, 14, 22, 22, '#ffe680')
+    // far islands, slowly drifting past
+    for (const [i, w, h] of [[0, 70, 12], [1, 46, 8]]) {
+      const x = ((i * 170 + 210 - t * 8) % 340 + 340) % 340 - 70
+      for (let r = 0; r < h; r++) {
+        const half = Math.round((w / 2) * Math.sqrt(1 - ((h - r) / h) ** 2))
+        R(g, r < 2 ? '#7aa8a0' : '#5a8a88', Math.round(x + w / 2 - half), horizon - h + r, half * 2, 1)
+      }
+    }
+    // clouds, drifting left to right
+    for (let i = 0; i < 5; i++) {
+      const speed = 12 + i * 5
+      const s = i % 2 ? 1 : 1.35
+      const x = ((i * 83 + t * speed) % (W + 90)) - 70
+      cloud(g, x, 10 + ((i * 29) % 56), s)
+    }
+    // the sea: bands darkening toward us, with rolling wave crests (nearer waves move faster)
+    const sea = ['#5a9ad8', '#4a8cd0', '#3e80c6', '#3474bc', '#2c6ab2', '#2662a8', '#205aa0']
+    for (let i = 0; i < sea.length; i++) R(g, sea[i], 0, horizon + i * 16, W, 16)
+    R(g, '#e8f4ff', 0, horizon, W, 1)
+    for (let k = 0; k < 8; k++) {
+      const y = horizon + 4 + k * 6 + k * k * 1.2
+      const speed = 18 + k * 12
+      const len = 12 + k * 4
+      for (let x = 0; x < W; x += 2) {
+        const phase = (x + t * speed + k * 37) / len
+        const s = Math.sin(phase)
+        const lift = Math.round(Math.sin(phase * 0.5 + k) * (1 + k * 0.3))
+        if (s > 0.86) R(g, '#f0f8ff', x, Math.round(y + lift), 2, 1)
+        else if (s > 0.5) R(g, '#7ab4ec', x, Math.round(y + lift + 1), 2, 1)
+      }
+    }
+    // sun glitter on the water
+    for (let i = 0; i < 8; i++) {
+      const h = hash(i, Math.floor(t * 6), 9)
+      R(g, '#fff6c8', 180 + (h % 40), horizon + 2 + ((h >>> 5) % 14), 2, 1)
+    }
+
+    // gulls, flapping left to right
+    for (let i = 0; i < 4; i++) {
+      const speed = 32 + i * 8
+      const x = ((i * 97 + t * speed) % (W + 40)) - 20
+      const y = 28 + i * 15 + Math.sin(t * 2 + i) * 4
+      gull(g, x, y, Math.sin(t * 9 + i * 2) > 0)
+    }
+
+    // far dolphins, behind the boat
+    for (const d of DOLPHINS) if (d.y < 170) leap(g, d, t)
+
+    // the boat
+    const by = 156 + Math.round(Math.sin(t * 2.4) * 2)
+    const mx = 96
+    R(g, OUT, mx - 1, by - 62, 3, 63)
+    R(g, '#8a5a30', mx, by - 61, 1, 61)
+    R(g, OUT, mx + 1, by - 64, 10, 6)
+    R(g, '#e04848', mx + 2, by - 63, 8, 4)
+    R(g, '#e04848', mx + 10, by - 62 + (Math.sin(t * 8) > 0 ? 1 : 0), 2, 2)
+    // mainsail with the golden gull
+    for (let r = 0; r < 52; r++) {
+      const w = Math.floor(r * 0.5) + 1
+      R(g, OUT, mx - w - 1, by - 58 + r, 1, 1)
+      R(g, '#fbf8ee', mx - w, by - 58 + r, w, 1)
+      R(g, '#e4dccc', mx - 2, by - 58 + r, 1, 1)
+    }
+    R(g, OUT, mx - 28, by - 7, 29, 2)
+    R(g, '#e8b830', mx - 14, by - 30, 7, 1)
+    R(g, '#e8b830', mx - 16, by - 31, 2, 1)
+    R(g, '#e8b830', mx - 7, by - 31, 2, 1)
+    // jib out to the bowsprit
+    for (let r = 0; r < 50; r++) {
+      const w = Math.floor(r * 1.1)
+      if (w > 0) { R(g, '#f0ece0', mx + 2, by - 56 + r, w, 1); R(g, OUT, mx + 2 + w, by - 56 + r, 1, 1) }
+    }
+    // Daisy, and Eddie at the bow with his tail going
+    character(g, 'daisy', 'right', 0, withEddie ? 106 : 112, by - 13)
+    if (withEddie) dog(g, 'right', false, Math.sin(t * 10) > 0 ? 1 : -1, true, false, 126, by - 12)
+    // the hull
+    for (let r = 0; r < 14; r++) {
+      const l = 60 + Math.floor(r * 0.7)
+      const rt = 162 - Math.floor(r * r * 0.14) - r
+      const c = r === 0 || r === 13 ? OUT : r < 4 ? '#b06a38' : r === 4 ? '#e8b830' : r < 7 ? '#f4f0e8' : '#3a5a9a'
+      R(g, OUT, l, by + r, rt - l, 1)
+      if (c !== OUT) R(g, c, l + 1, by + r, rt - l - 2, 1)
+    }
+    R(g, OUT, 58, by - 5, 9, 6)
+    R(g, '#b06a38', 59, by - 4, 7, 4)
+    R(g, OUT, 152, by - 6, 12, 7)
+    R(g, '#b06a38', 153, by - 5, 10, 5)
+    R(g, OUT, 162, by - 5, 16, 2)
+    for (const x of [80, 100, 120]) { R(g, OUT, x, by + 5, 5, 3); R(g, '#7ab0e0', x + 1, by + 6, 3, 1) }
+    R(g, 'rgba(255,255,255,0.7)', 62, by + 13, 96, 1)
+    // the wake behind, and spray at the bow
+    for (let i = 0; i < 14; i++) {
+      const h = hash(i, Math.floor(t * 8), 3)
+      const x = 58 - ((i * 9 + t * 50) % 60)
+      R(g, '#f8fcff', Math.round(x), by + 11 + (h % 4), 3 + (h % 3), 1)
+    }
+    for (let i = 0; i < 6; i++) {
+      const h = hash(i, Math.floor(t * 9), 5)
+      R(g, '#f8fcff', 150 + (h % 14), by + 6 - ((h >>> 4) % 6), 2, 1)
+    }
+
+    // near dolphins, in front of the boat
+    for (const d of DOLPHINS) if (d.y >= 170) leap(g, d, t)
+  }
+
   return {
+    voyage,
     T, SOLID_TILES, FURNITURE, tile, furniture, furnitureBack, roomFrame, character, sitting, marker, dog, heart, zzz,
     blanket, basket, line, kite, fish, splash, magpie, coinBit, spark, swing,
     broom, note, guitar, drum, umbrella, barbell, boombox, chairBack, rabbit, cat,

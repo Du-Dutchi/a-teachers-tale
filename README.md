@@ -5,7 +5,7 @@
 A retro top-down game about a travelling teacher whose lessons are call-and-response rhythm games.
 Design doc: https://claude.ai/artifact/SXTUZKwdhtjqb3Tax1WVbz
 
-All four build steps from the design doc are done, and the game has grown past the pilot. There are five villages, each in its own style, fifteen pupils (three per village, two of them inside houses), five stars, a golden tea set to collect, Eddie, Pauly, a magpie to swat, and villagers who change every visit.
+All four build steps from the design doc are done, and the game has grown past the pilot. There are nine villages over two chapters, each in its own style, twenty-seven pupils (three per village, two of them inside houses), nine stars, a voyage across the sea, a golden tea set to collect, Eddie, Pauly, a magpie to swat, and villagers who change every visit.
 
 ## Play it
 
@@ -73,6 +73,23 @@ Indoor pupils need a star or more before they're home, just like the outdoor one
 - Take them home and give them to **Pauly**. He fits them together, and his desk shows the set growing.
 - Talk to Pauly and choose **Look at the golden tea set** to open a **3D view** of what's been put together so far. Drag it (or hold the arrow keys) to turn it; Space or Esc closes it. The 3D view needs an internet connection the first time, to load Three.js. The pieces and their villages are in `TEA_SET` in `world-data.js`; the 3D model is in `tea.js`.
 
+## Chapter 2: across the sea
+
+The finished golden tea set is the key to Chapter 2. Once Pauly has fitted all five pieces, **Captain Marina's boat, the Golden Gull**, at the end of Costa Azul's pier will sail. Stand on the pier next to the boat and press Space.
+
+- **The voyage:** a ~5 second scene at sea. The boat bobs over rolling waves, with Daisy aboard (and Eddie, if he's following), dolphins leaping, and clouds and gulls drifting from left to right. Space skips it. Then **Chapter 2: Across the Sea** appears over the harbour where Daisy lands.
+- **Sailing home:** the same boat waits at Jade Harbour's pier. The way home shows **Chapter 1: Home Waters**. Eddie can be sent home from anywhere: across the sea he catches the next boat and is on his mat when Daisy gets back.
+- **Four new villages**, each with three pupils (one outdoors, two indoors), its own houses, floors, borders, villagers and a toll road to the next:
+
+| Village | Style | Road | Pupils and lessons |
+| --- | --- | --- | --- |
+| **Jade Harbour** (China) | Red-pillared houses with curved roofs, red lanterns, bamboo and willows, Auntie Wong's tea stall | where the boat lands | **Mei**: counting in Mandarin · **Lin** (Peach Blossom House): colours in Mandarin · **Wei** (Bamboo House): spelling NI HAO DAISY |
+| **Bloemendam** (the Netherlands) | Brick houses with stepped gables, tulip fields, a canal and a windmill | east, 40 coins | **Sanne**: Dutch flowers · **Daan** (Huis Tulp): days in Dutch · **Fenna** (Huis Kaas): spelling FIETS EN KAAS |
+| **Wattle Creek** (Australia) | Timber houses on stilts, red earth, gum trees, a windpump and a billabong | south, 50 coins | **Ruby**: Australian animals · **Jack** (Gum Tree House): the four-times table · **Kirra** (Wattle House): the Southern Cross |
+| **Mbuyu Village** (East Africa) | Round thatched houses, golden grass, acacias, baobabs, a waterhole and Mama Neema's market | east, 60 coins | **Amani**: counting in Swahili · **Zawadi** (Nyumba ya Jua): colours in Swahili · **Juma** (Nyumba ya Mwezi): kanga patterns |
+
+Each first pupil earns a star (nine in all). Best scores and perfect lessons are kept for every Chapter 2 lesson too, and the Notebook has a page for each new village. The boat, the captain's lines and the chapter titles are in `VOYAGES` and `CAPTAIN` in `world-data.js`. The scene itself is `Art.voyage` in `art.js`.
+
 Each village has its own villagers: blossom sweepers, a koi feeder, a carp kite, a guitarist, sunbathers, a drummer, mint tea on a rug, and dog walkers everywhere.
 
 ## Around the world
@@ -80,18 +97,39 @@ Each village has its own villagers: blossom sweepers, a koi feeder, a carp kite,
 - **Eddie** (stand next to him and press Space):
   - **Follow me:** he trails one step behind Daisy, through doors too.
   - **Go home:** he runs back to his mat. If he (or Daisy) leaves the area first, he's already on his mat when Daisy gets home.
-  - **Give him a treat:** he's happy for his next 2 passed lessons with Daisy. Each pays +1 coin, Daisy walks 15% faster with him, his tail wags, and a heart shows over him and in the top bar.
+  - **Give him a treat:** he's happy for his next 5 passed lessons with Daisy. Each pays +1 coin, Daisy walks 20% faster with him, his tail wags, and a heart shows over him and in the top bar.
   - In a lesson he wags on every beat and keeps still on rests.
 - **Taking Eddie along has a pro and a con.** His treat perks only work while he's following, and only his following counts:
   - **Pro, the angry cat:** now and then, a cat stalks Daisy outdoors. If it reaches her, it scratches and takes **10 coins**. If Eddie is following, he barks and chases it off before it gets close. Without him, keep your distance: it gives up after a while.
   - **Con, the white rabbit:** now and then, outdoors, a white rabbit pops up and a following Eddie bolts after it. He stops every few seconds to sniff, so catch up and press **Enter** (or Space) near him to call him back. Take longer than 25 seconds, or leave the area, and he chases it off the map: "Eddie has gone wild, he'll be home soon." He turns up on his mat at home **5 minutes** later.
   - How often each appears, the speeds and the timings are in `RABBIT` and `ANGRY_CAT` in `world-data.js`.
 - **The magpie:** outdoors, every 50–90 seconds, a naughty magpie circles over Daisy (watch its shadow), then dives. When the gold spark ✦ flashes over her head, press Space to swat it. It tumbles away dazed and stays away for 75 seconds. Swing too early, or not at all, and it snatches 2 coins. It never comes indoors, and it waits while you're talking or teaching. Its timings are in `MAGPIE` in `world-data.js`.
-- **Pauly**, Daisy's husband, is at the cottage. Each time Daisy comes home he's doing something new: lifting weights, dancing to his boombox, or typing at his computer. Bring him **chocolate** (7 coins from Hazel or Yusuf) and he helps with Daisy's **next 4 lessons**, filling in **3 random notes** in each. They're shown in pink as "PAULY ♥" and play by themselves. A pink **✎ Pauly 4** in the top bar counts the lessons left. A lesson only uses one up once it reaches its results, so leaving part-way with Esc doesn't. He won't take another chocolate until his help runs out. Change the numbers with `prefill` and `lessons` in `PAULY` in `world-data.js`.
+- **Pauly**, Daisy's husband, is at the cottage. Each time Daisy comes home he's doing something new: lifting weights, dancing to his boombox, or typing at his computer. Bring him **chocolate** (7 coins from Hazel or Yusuf) and he helps with Daisy's **next 4 lessons**, filling in **3 random notes** in each. They're shown in pink as "PAULY ♥" and play by themselves. A pink **✎ Pauly 4** in the top bar counts the lessons left. "Try again" keeps the same notes filled in and doesn't use up any help; one lesson of help is used only when Daisy chooses **Continue** on the results screen. Leaving part-way with Esc doesn't use one either. He won't take another chocolate until his help runs out. Change the numbers with `prefill` and `lessons` in `PAULY` in `world-data.js`.
 - **Village life:** each time you arrive somewhere, the game rolls who's out today. That could be someone fishing, a picnic, a kite flyer, a sweeper, a musician, or a dog walker. Dog walkers roam the whole map, picking random spots, finding their own way there and stopping to sniff. Talk to any of them. Who, where and how likely is set in `AMBIENT` in `world-data.js`.
 - **The chalkboard** at home: practise any lesson you've started at half speed, or calibrate your timing.
 - **The star chart** on the wall at home, and **Notebook** in the Esc menu, show your stars and which pupils have learned their lesson.
 - A red **!** marks the next pupil, and the top bar says where to go next.
+
+## Music
+
+Every region has its own looping chiptune, played live by `music.js` (no sound files):
+
+| Tune | Where | Feel |
+| --- | --- | --- |
+| Cottage lullaby | Daisy's cottage | slow and gentle |
+| Applecross morning | Applecross, Bramble House | bouncy |
+| Fernhollow brook | Fernhollow and its houses | flowing, with a rippling arpeggio |
+| Petal path | Sakurazaka | plucked, in a Japanese scale |
+| Sunny harbour | Costa Azul | a lilting 6/8 tarantella |
+| Oasis breeze | Zahra | a desert scale over a doum-tak drum |
+| Lantern harbour | Jade Harbour | pentatonic |
+| Windmill waltz | Bloemendam | a barrel-organ waltz in 3/4 |
+| Billabong sunset | Wattle Creek | lazy, over a droning bass and clapsticks |
+| Mbuyu sun | Mbuyu Village | sunny, with a highlife guitar ripple |
+| Sea shanty | the voyage | bright |
+| Danger! | while the magpie circles, dives or flies off with coins, or the cat stalks Daisy | creeping and ominous |
+
+Music fades between tunes, goes quiet during lessons so the rhythm is clear, and follows the mute button (M). The ♫ slider in the bottom-right corner of the screen sets the music volume (it hides while a text box is open, and remembers your setting). Tunes are written as notes in `SONGS` at the top of `music.js`, so you can change or add one without touching any code; `MUSIC_FOR_MAP` and `MUSIC_FOR_THEME` say which plays where.
 
 ## Files
 
@@ -100,6 +138,7 @@ Each village has its own villagers: blossom sweepers, a koi feeder, a carp kite,
 | `lessons.js` | **Data.** Every lesson: its pattern, timing, speed, subject and pass mark. |
 | `world-data.js` | **Data.** Maps (with their `theme`: meadow, blossom, seaside or desert), furniture, doors, people and their lines, Eddie, Pauly, the shops, stars, noticeboard notes, gates, the magpie and the villagers. |
 | `lesson.js` | The mini-game: timing, judging, pictures, results, calibration. Tuning numbers at the top. |
+| `music.js` | The background music: every tune, written as notes, and a little player that plays them. |
 | `tea.js` | The 3D golden tea set viewer (Three.js, loaded the first time it opens). |
 | `world.js` | Walking, doors, the camera, dialogue, Eddie, the shop, stars, saving, and running lessons. |
 | `art.js` | All the pixel art, drawn in code: tiles, furniture, the 16 x 24 characters and Eddie. Each person's colours are in `LOOKS`. |
