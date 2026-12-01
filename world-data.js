@@ -66,6 +66,24 @@ const PAULY = {
   already: ['Pauly: I’m still planning your lessons, love. Save that chocolate for when my plans run out.'],
 }
 
+// The golden tea set. A "perfect lesson" is every note right with no help from Pauly. When
+// every lesson in a part's `lessons` has had one, Daisy finds that part. She carries it home,
+// gives it to Pauly, and he fits it onto the set (see it with "Look at the golden tea set").
+const TEA_SET = {
+  parts: [
+    { id: 'body', name: 'teapot body', village: 'Applecross', lessons: ['count-threes', 'spell-rosa', 'days-of-week'] },
+    { id: 'spout', name: 'spout', village: 'Fernhollow', lessons: ['twos-offbeat', 'flower-names', 'telling-time'] },
+    { id: 'handle', name: 'handle', village: 'Sakurazaka', lessons: ['japanese-counting', 'japanese-colours', 'origami-shapes'] },
+    { id: 'lid', name: 'lid', village: 'Costa Azul', lessons: ['italian-colours', 'italian-words', 'italian-days'] },
+    { id: 'tray', name: 'tray and teacups', village: 'Oasis of Zahra', lessons: ['desert-stars', 'threes-dates', 'desert-flowers'] },
+  ],
+  legend: [
+    'Pauly: You know the old story about the golden tea set? It was split up and hidden around the villages, one piece in each.',
+    'Pauly: They say a piece turns up for a teacher who gives every pupil in a village a perfect lesson. Every note right, no help from me!',
+    'Pauly: Bring me any pieces you find and I’ll put it back together.',
+  ],
+}
+
 // Stars mark how far Daisy has come as a teacher. Each is earned once, when every lesson
 // in `needs` has been passed. Repeat lessons still pay coins but never give more stars.
 const STARS = [
@@ -280,7 +298,103 @@ const SHOPS = {
 // Things Daisy can carry, as they're called in the top bar and in dialogue.
 const ITEMS = { treat: 'dog treat', chocolate: 'chocolate' }
 
+// A one-room house: 10 x 8, with the door in the middle of the front wall leading back outside
+// to `outside` ({ to, tx, ty }). Its `theme` sets the floor: wood, tatami (blossom),
+// terracotta (seaside) or mosaic tiles (desert).
+function room(name, theme, outside, furniture) {
+  return {
+    name,
+    theme,
+    indoor: true,
+    tiles: ['WWWWWWWWWW', 'WWWWWWWWWW', '..........', '..........', '..........', '..........', '..........', 'WWWWDWWWWW'],
+    furniture,
+    doors: [{ x: 4, y: 7, face: 'down', ...outside }],
+  }
+}
+
 const MAPS = {
+  // ----- rooms inside the village houses (pupils live here) -----
+  thistle: room('Thistle Cottage', 'meadow', { to: 'fernhollow', tx: 4, ty: 5 }, [
+    { kind: 'rug', x: 1, y: 3, w: 4, h: 3, color: '#4a8a5a' },
+    { kind: 'bookshelf', x: 7, y: 0, w: 2, h: 2, say: ['Daisy: Seed packets and a pressed-flower album.'] },
+    { kind: 'window', x: 2, y: 0 },
+    { kind: 'window', x: 4, y: 0 },
+    { kind: 'lamp', x: 6, y: 1 },
+    { kind: 'bed', x: 0, y: 2, w: 1, h: 2, color: '#e8a040' },
+    { kind: 'table', x: 2, y: 4, w: 2, h: 1 },
+    { kind: 'plant', x: 9, y: 2 },
+    { kind: 'plant', x: 9, y: 4 },
+    { kind: 'plant', x: 9, y: 6 },
+  ]),
+  mill: room('Miller’s House', 'meadow', { to: 'fernhollow', tx: 15, ty: 5 }, [
+    { kind: 'rug', x: 5, y: 2, w: 4, h: 2, color: '#5a6ab0' },
+    { kind: 'bookshelf', x: 1, y: 0, w: 2, h: 2, say: ['Daisy: Clock-making books, and a box of tiny gears.'] },
+    { kind: 'window', x: 5, y: 0 },
+    { kind: 'lamp', x: 8, y: 1 },
+    { kind: 'bed', x: 9, y: 2, w: 1, h: 2, color: '#6a8ad8' },
+    { kind: 'table', x: 1, y: 3, w: 2, h: 1 },
+    { kind: 'stool', x: 1, y: 4 },
+    { kind: 'plant', x: 0, y: 6 },
+  ]),
+  yuzu: room('Yuzu House', 'blossom', { to: 'sakura', tx: 4, ty: 6 }, [
+    { kind: 'rug', x: 1, y: 3, w: 3, h: 2, color: '#c04868' },
+    { kind: 'table', x: 1, y: 3, w: 2, h: 1 },
+    { kind: 'lantern', x: 9, y: 2 },
+    { kind: 'lantern', x: 0, y: 2 },
+    { kind: 'window', x: 3, y: 0 },
+    { kind: 'window', x: 6, y: 0 },
+    { kind: 'bookshelf', x: 7, y: 0, w: 2, h: 2, say: ['Daisy: Little jars of paint, every colour of the rainbow.'] },
+    { kind: 'plant', x: 9, y: 6 },
+  ]),
+  kaede: room('Kaede House', 'blossom', { to: 'sakura', tx: 17, ty: 6 }, [
+    { kind: 'rug', x: 6, y: 2, w: 3, h: 3, color: '#3a5a8a' },
+    { kind: 'table', x: 1, y: 3, w: 2, h: 1, say: ['Daisy: A stack of folded paper cranes!'] },
+    { kind: 'lantern', x: 9, y: 6 },
+    { kind: 'window', x: 2, y: 0 },
+    { kind: 'bookshelf', x: 4, y: 0, w: 2, h: 2 },
+    { kind: 'bed', x: 0, y: 5, w: 1, h: 2, color: '#e8e0d0' },
+    { kind: 'plant', x: 9, y: 2 },
+  ]),
+  limone: room('Casa Limone', 'seaside', { to: 'costa', tx: 4, ty: 6 }, [
+    { kind: 'rug', x: 1, y: 3, w: 4, h: 3, color: '#3a78c8' },
+    { kind: 'table', x: 2, y: 4, w: 2, h: 1 },
+    { kind: 'stool', x: 1, y: 4 },
+    { kind: 'window', x: 2, y: 0 },
+    { kind: 'window', x: 5, y: 0 },
+    { kind: 'bookshelf', x: 7, y: 0, w: 2, h: 2, say: ['Daisy: An Italian phrase book, very well used.'] },
+    { kind: 'bed', x: 0, y: 2, w: 1, h: 2, color: '#f0c828' },
+    { kind: 'pots', x: 9, y: 2 },
+    { kind: 'plant', x: 9, y: 6 },
+  ]),
+  mare: room('Casa Mare', 'seaside', { to: 'costa', tx: 17, ty: 6 }, [
+    { kind: 'rug', x: 5, y: 2, w: 4, h: 2, color: '#e08a3a' },
+    { kind: 'window', x: 3, y: 0 },
+    { kind: 'window', x: 6, y: 0 },
+    { kind: 'lamp', x: 8, y: 1 },
+    { kind: 'bed', x: 9, y: 2, w: 1, h: 2, color: '#3a78c8' },
+    { kind: 'table', x: 1, y: 3, w: 2, h: 1, say: ['Daisy: A calendar with every Sunday circled. Beach day!'] },
+    { kind: 'pots', x: 0, y: 6 },
+  ]),
+  palms: room('House of Palms', 'desert', { to: 'zahra', tx: 5, ty: 5 }, [
+    { kind: 'rug', x: 1, y: 3, w: 4, h: 3, color: '#a82838' },
+    { kind: 'table', x: 2, y: 4, w: 2, h: 1, say: ['Daisy: A bowl of sweet dates, in bunches of three.'] },
+    { kind: 'window', x: 3, y: 0 },
+    { kind: 'lamp', x: 6, y: 1 },
+    { kind: 'bookshelf', x: 7, y: 0, w: 2, h: 2 },
+    { kind: 'pots', x: 9, y: 2 },
+    { kind: 'pots', x: 0, y: 6 },
+  ]),
+  jasmine: room('Jasmine House', 'desert', { to: 'zahra', tx: 18, ty: 5 }, [
+    { kind: 'rug', x: 5, y: 2, w: 4, h: 3, color: '#2a6a8a' },
+    { kind: 'window', x: 2, y: 0 },
+    { kind: 'window', x: 4, y: 0 },
+    { kind: 'lamp', x: 8, y: 1 },
+    { kind: 'bed', x: 0, y: 2, w: 1, h: 2, color: '#d870d8' },
+    { kind: 'plant', x: 9, y: 2 },
+    { kind: 'plant', x: 9, y: 6 },
+    { kind: 'plant', x: 0, y: 6, say: ['Daisy: Jasmine! It smells wonderful.'] },
+  ]),
+
   home: {
     name: "Daisy's cottage",
     indoor: true,
@@ -383,6 +497,8 @@ const MAPS = {
     doors: [
       { x: 9, y: 0, to: 'village', tx: 12, ty: 16, face: 'up' },
       { x: 9, y: 13, to: 'sakura', tx: 11, ty: 1, face: 'down' },
+      { x: 4, y: 4, to: 'thistle', tx: 4, ty: 6, face: 'up' },
+      { x: 15, y: 4, to: 'mill', tx: 4, ty: 6, face: 'up' },
     ],
   },
 
@@ -421,6 +537,8 @@ const MAPS = {
     doors: [
       { x: 11, y: 0, to: 'fernhollow', tx: 9, ty: 11, face: 'up' },
       { x: 11, y: 15, to: 'costa', tx: 11, ty: 1, face: 'down' },
+      { x: 4, y: 5, to: 'yuzu', tx: 4, ty: 6, face: 'up' },
+      { x: 17, y: 5, to: 'kaede', tx: 4, ty: 6, face: 'up' },
     ],
   },
 
@@ -456,6 +574,8 @@ const MAPS = {
     doors: [
       { x: 11, y: 0, to: 'sakura', tx: 11, ty: 13, face: 'up' },
       { x: 21, y: 6, to: 'zahra', tx: 1, ty: 6, face: 'right' },
+      { x: 4, y: 5, to: 'limone', tx: 4, ty: 6, face: 'up' },
+      { x: 17, y: 5, to: 'mare', tx: 4, ty: 6, face: 'up' },
     ],
   },
 
@@ -489,7 +609,11 @@ const MAPS = {
       { kind: 'pots', x: 21, y: 11 },
       { kind: 'sign', x: 1, y: 7, say: ['The Oasis of Zahra. Road west to Costa Azul.'] },
     ],
-    doors: [{ x: 0, y: 6, to: 'costa', tx: 19, ty: 6, face: 'left' }],
+    doors: [
+      { x: 0, y: 6, to: 'costa', tx: 19, ty: 6, face: 'left' },
+      { x: 5, y: 4, to: 'palms', tx: 4, ty: 6, face: 'up' },
+      { x: 18, y: 4, to: 'jasmine', tx: 4, ty: 6, face: 'up' },
+    ],
   },
 
   rosa: {
@@ -626,6 +750,79 @@ const PEOPLE = [
     passed: ['Long-short, long-short… the whole sky is shining!', 'Daisy: Just like you, Amira.'],
     failed: ['The camel rhythm keeps tripping me.', 'Daisy: Sway with it: looong-short, looong-short. Once more.'],
     after: ['I count the stars every night now. Grandpa helps with the big ones.'],
+  },
+  // ----- pupils inside the village houses -----
+  {
+    id: 'oona', name: 'Oona', look: 'oona', map: 'thistle', x: 6, y: 4, dir: 'down',
+    lesson: 'flower-names', stars: 1,
+    hint: 'Visit Oona at Thistle Cottage in Fernhollow',
+    before: ['Miss Daisy! I planted a whole garden but I keep forgetting what everything’s called.', 'Daisy: Let’s sing them. Every flower you get right will bloom.'],
+    passed: ['Rose, lily, daisy… iris, poppy, tulip! It’s all blooming!', 'Daisy: A garden full of words. Lovely, Oona.'],
+    failed: ['Some of my flowers are still asleep…', 'Daisy: Remember the rests, they’re where we stop to smell them. Again?'],
+    after: ['I’ve named every flower in Fernhollow now. Even the weeds.'],
+  },
+  {
+    id: 'bram', name: 'Bram', look: 'bram', map: 'mill', x: 6, y: 4, dir: 'down',
+    lesson: 'telling-time', stars: 1,
+    hint: 'Visit Bram at the Miller’s House in Fernhollow',
+    before: ['Dad fixes clocks, but I can’t even tell the time yet!', 'Daisy: Then let’s go round the clock together, one hour on every beat.'],
+    passed: ['One o’clock, two o’clock… twelve! I can tell the time!', 'Daisy: Right on time, Bram.'],
+    failed: ['The quick hours caught me out.', 'Daisy: Some hours tick by faster. Listen for the "and". Once more?'],
+    after: ['It’s nearly time for tea. I can tell!'],
+  },
+  {
+    id: 'sora', name: 'Sora', look: 'sora', map: 'yuzu', x: 6, y: 4, dir: 'down',
+    lesson: 'japanese-colours', stars: 2,
+    hint: 'Visit Sora at Yuzu House in Sakurazaka',
+    before: ['Daisy-sensei! I got new paints, and I want to name every colour in Japanese.', 'Daisy: Aka, ao, kiiro… Let’s fill your palette.'],
+    passed: ['Aka, ao, kiiro, midori! My palette is full!', 'Daisy: Now paint something wonderful.'],
+    failed: ['Murasaki is such a long word…', 'Daisy: Mu-ra-sa-ki. It fits the beat once you know it. Again?'],
+    after: ['I painted the cherry trees. Momo, every one!'],
+  },
+  {
+    id: 'kaito', name: 'Kaito', look: 'kaito', map: 'kaede', x: 6, y: 4, dir: 'down',
+    lesson: 'origami-shapes', stars: 2,
+    hint: 'Visit Kaito at Kaede House in Sakurazaka',
+    before: ['I’m learning origami! Can you help me learn the shapes?', 'Daisy: Maru, sankaku, shikaku, hoshi. Let’s fold them to a beat.'],
+    passed: ['Circle, triangle, square, star! Maru, sankaku, shikaku, hoshi!', 'Daisy: Perfectly folded, Kaito.'],
+    failed: ['My sankaku came out crumpled.', 'Daisy: Even paper cranes take practice. One more fold?'],
+    after: ['I folded a hundred cranes this week!'],
+  },
+  {
+    id: 'giulia', name: 'Giulia', look: 'giulia', map: 'limone', x: 6, y: 4, dir: 'down',
+    lesson: 'italian-words', stars: 3,
+    hint: 'Visit Giulia at Casa Limone in Costa Azul',
+    before: ['Ciao, maestra! My cousins visit soon and I want to greet them properly.', 'Daisy: Ciao, grazie, prego! Let’s make it sing.'],
+    passed: ['Ciao! Grazie! Prego! I sound like a real Italian!', 'Daisy: Brava, Giulia!'],
+    failed: ['I said grazie when I meant prego.', 'Daisy: An easy mix-up. Listen once more, then copy me.'],
+    after: ['My cousins said my Italian is bellissimo!'],
+  },
+  {
+    id: 'nico', name: 'Nico', look: 'nico', map: 'mare', x: 6, y: 4, dir: 'down',
+    lesson: 'italian-days', stars: 3,
+    hint: 'Visit Nico at Casa Mare in Costa Azul',
+    before: ['I only know which day is Sunday, because it’s beach day!', 'Daisy: Lunedì, martedì… Five school days, then the weekend rests.'],
+    passed: ['Lun, mar, mer, gio, ven… and the weekend! Beach day!', 'Daisy: You’ll never miss a beach day now.'],
+    failed: ['I went to the beach too early!', 'Daisy: The weekend beats are rests. Let them pass, then go!'],
+    after: ['Oggi è venerdì! Today’s Friday!'],
+  },
+  {
+    id: 'omar', name: 'Omar', look: 'omar', map: 'palms', x: 6, y: 4, dir: 'down',
+    lesson: 'threes-dates', stars: 4,
+    hint: 'Visit Omar at the House of Palms in Zahra',
+    before: ['Grandma gives me dates in bunches of three. Can you teach me the three-times table?', 'Daisy: One-and-two, three! Each bunch is a beat and two "ands".'],
+    passed: ['Three, six, nine, twelve dates! My favourite table.', 'Daisy: And the sweetest one, Omar.'],
+    failed: ['I lost count of my dates!', 'Daisy: Three to a bunch: one-and-two. Again?'],
+    after: ['Three, six, nine… I share my dates in threes now.'],
+  },
+  {
+    id: 'yasmin', name: 'Yasmin', look: 'yasmin', map: 'jasmine', x: 6, y: 4, dir: 'down',
+    lesson: 'desert-flowers', stars: 4,
+    hint: 'Visit Yasmin at Jasmine House in Zahra',
+    before: ['Flowers grow by the oasis even in the desert! I want to know all their names.', 'Daisy: Jasmine, rose, lotus… in a long-short rhythm, like the breeze.'],
+    passed: ['Jasmine, rose, lotus… the whole garden bloomed!', 'Daisy: Just like your name, Yasmin.'],
+    failed: ['The breeze rhythm keeps tripping me.', 'Daisy: Looong-short, looong-short. Sway with it. Once more?'],
+    after: ['I pressed a jasmine flower for you, teacher.'],
   },
   {
     id: 'hazel', name: 'Hazel', look: 'gran', map: 'village', x: 14, y: 6, dir: 'down',

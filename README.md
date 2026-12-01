@@ -1,9 +1,11 @@
 # A Teacher's Tale
 
+![Daisy and Eddie running down a village path, with the title A Teacher's Tale](assets/cover.webp)
+
 A retro top-down game about a travelling teacher whose lessons are call-and-response rhythm games.
 Design doc: https://claude.ai/artifact/SXTUZKwdhtjqb3Tax1WVbz
 
-All four build steps from the design doc are done, and the game has grown past the pilot. There are five villages, each in its own style, eight pupils, five stars, Eddie, Pauly, a magpie to swat, and villagers who change every visit.
+All four build steps from the design doc are done, and the game has grown past the pilot. There are five villages, each in its own style, fifteen pupils (three per village, two of them inside houses), five stars, a golden tea set to collect, Eddie, Pauly, a magpie to swat, and villagers who change every visit.
 
 ## Play it
 
@@ -49,6 +51,28 @@ Each road costs a toll, and each pupil turns up once Daisy has enough stars. Rep
 | **Costa Azul** | Seaside: whitewashed houses with blue domes, a pier, boats, beach umbrellas | south of Sakurazaka, 40 coins | **Marco**, colours in Italian, with offbeats. A paint palette. |
 | **Oasis of Zahra** | Desert market: adobe houses, palms, a turquoise oasis, Yusuf's souk | east of Costa Azul, 50 coins | **Amira**, a long-short "camel walk" rhythm. Stars light up a night sky. |
 
+### More pupils, inside the houses
+
+Every village has three pupils, each with a different kind of lesson. Two of them are indoors: walk into the houses. Each room has its own floor (tatami in Sakurazaka, terracotta on the coast, mosaic in the desert).
+
+| Village | Indoors |
+| --- | --- |
+| **Applecross** | Milo (cottage), Rosa (Bramble House), plus Wren at the south fence |
+| **Fernhollow** | **Oona** in Thistle Cottage: flower names (flowers grow in a garden bed) · **Bram** in the Mill House: telling the time (a clock face) |
+| **Sakurazaka** | **Sora** in Yuzu House: colours in Japanese · **Kaito** in Kaede House: origami shapes |
+| **Costa Azul** | **Giulia** in Casa Limone: Italian words · **Nico** in Casa Mare: days of the week in Italian |
+| **Oasis of Zahra** | **Omar** in Palm House: threes with dates · **Yasmin** in Jasmine House: desert flowers |
+
+Indoor pupils need a star or more before they're home, just like the outdoor ones. A red **!** floats over every pupil on the map Daisy hasn't taught yet.
+
+### Best scores and the golden tea set
+
+- Every lesson remembers Daisy's **best score**. It shows when she talks to the pupil ("Best: 10/12", with ★ for a perfect one), on the results screen, and in the **Notebook** (one page per village).
+- A **perfect lesson** means every note right, with none of them filled in by Pauly.
+- Give **all three pupils in a village** a perfect lesson and Daisy finds a piece of the **golden tea set**: the teapot body (Applecross), spout (Fernhollow), handle (Sakurazaka), lid (Costa Azul) and the tray and teacups (Oasis of Zahra). A ✦ in the top bar counts the pieces she's carrying.
+- Take them home and give them to **Pauly**. He fits them together, and his desk shows the set growing.
+- Talk to Pauly and choose **Look at the golden tea set** to open a **3D view** of what's been put together so far. Drag it (or hold the arrow keys) to turn it; Space or Esc closes it. The 3D view needs an internet connection the first time, to load Three.js. The pieces and their villages are in `TEA_SET` in `world-data.js`; the 3D model is in `tea.js`.
+
 Each village has its own villagers: blossom sweepers, a koi feeder, a carp kite, a guitarist, sunbathers, a drummer, mint tea on a rug, and dog walkers everywhere.
 
 ## Around the world
@@ -76,6 +100,7 @@ Each village has its own villagers: blossom sweepers, a koi feeder, a carp kite,
 | `lessons.js` | **Data.** Every lesson: its pattern, timing, speed, subject and pass mark. |
 | `world-data.js` | **Data.** Maps (with their `theme`: meadow, blossom, seaside or desert), furniture, doors, people and their lines, Eddie, Pauly, the shops, stars, noticeboard notes, gates, the magpie and the villagers. |
 | `lesson.js` | The mini-game: timing, judging, pictures, results, calibration. Tuning numbers at the top. |
+| `tea.js` | The 3D golden tea set viewer (Three.js, loaded the first time it opens). |
 | `world.js` | Walking, doors, the camera, dialogue, Eddie, the shop, stars, saving, and running lessons. |
 | `art.js` | All the pixel art, drawn in code: tiles, furniture, the 16 x 24 characters and Eddie. Each person's colours are in `LOOKS`. |
 | `style.css` | The blue text boxes, the lesson box, the HUD and the place banner. Sizes use `--u`, one pixel of the 256 x 224 screen. |
@@ -89,6 +114,11 @@ Each village has its own villagers: blossom sweepers, a koi feeder, a carp kite,
    - `spelling` (also give a `word`, one character per slot, with a space on each rest)
    - `calendar` (a sticker chart)
    - `times` (an apple crate; give `perRow`, the apples per group)
+   - `words` (word cards) and `colors` (a paint palette)
+   - `garden` (flowers grow in a bed), `clock` (numbers round a clock face) and `shapes` (give `shapes`: circle, triangle, square, star)
+   - `calendar` also takes your own `days` and `weekend` labels
+
+   Give it a `title` to name the lesson in the box.
 
    For offbeats, add `times`: when each note falls, in beats (2.5 is the "and" after beat 2).
 2. In `world-data.js`, add a person to `PEOPLE` with:
@@ -98,7 +128,7 @@ Each village has its own villagers: blossom sweepers, a koi feeder, a carp kite,
    - their `before`, `passed`, `failed` and `after` lines
    - optionally `stars`, to keep them away until Daisy has earned that many
 
-Lines starting `Daisy: ` are spoken by Daisy; the rest by the pupil. To make the lesson count toward a star, add its id to a star's `needs` in `STARS`.
+Lines starting `Daisy: ` are spoken by Daisy; the rest by the pupil. To make the lesson count toward a star, add its id to a star's `needs` in `STARS`. To count it toward a tea set piece, add it to that piece's `lessons` in `TEA_SET`. To put a pupil indoors, make a room with the `room()` helper in `world-data.js` and add a door to it.
 
 ## Adding a place
 

@@ -31,25 +31,37 @@ body {
 }
 
 /* ---------- start screen ---------- */
+/* the title screen: the cover art across the top, then how to start */
 #start {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  background: rgba(4, 6, 20, 0.6);
+  gap: calc(var(--u) * 5);
+  background: linear-gradient(180deg, #1a2470 0%, #0c1240 100%);
   border: 0;
-  padding: 0;
+  padding: 0 0 calc(var(--u) * 6);
   cursor: pointer;
   font: inherit;
   color: var(--ink);
   z-index: 5;
 }
-#start:focus-visible .start-card { outline: calc(var(--u) * 1) dashed var(--gold); outline-offset: calc(var(--u) * 2); }
-.start-card { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 8) calc(var(--u) * 14); }
-.start-title { font-size: calc(var(--u) * 13); color: var(--gold); }
-.start-sub { font-size: calc(var(--u) * 9); animation: blink 1.2s steps(2) infinite; }
-.start-keys { font-size: calc(var(--u) * 5); color: var(--quiet); }
+#start:focus-visible { outline: calc(var(--u) * 1) dashed var(--gold); outline-offset: calc(var(--u) * -3); }
+.start-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1672 / 941;
+  object-fit: cover;
+  border-bottom: calc(var(--u) * 1.3) solid #f4f4ff;
+  box-shadow: 0 calc(var(--u) * 0.8) 0 #6070c8;
+}
+/* the art already shows the title; this keeps it for screen readers */
+.start-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.start-sub { margin-top: auto; }
+.start-keys { margin-bottom: auto; } /* the two lines sit centred in the space under the art */
+.start-sub { font-size: calc(var(--u) * 10); color: var(--gold); text-shadow: 0 calc(var(--u) * 0.5) calc(var(--u) * 0.8) rgba(0, 0, 20, 0.6); animation: blink 1.2s steps(2) infinite; }
+.start-keys { font-size: calc(var(--u) * 5.5); color: var(--quiet); }
 @media (prefers-reduced-motion: reduce) { .start-sub { animation: none; } }
 
 #game { width: min(1024px, 100%, calc((100vh - 70px) * 256 / 224)); }
@@ -195,6 +207,7 @@ body.touch #pad {
 }
 .happy { color: #ff8ab0; }
 .help { color: #ffb0d0; }
+.piece { color: #ffe890; text-shadow: 0 0 calc(var(--u) * 2) #ffd040; }
 .chocolate { display: flex; align-items: center; gap: calc(var(--u) * 2); }
 .bar {
   display: inline-block;
@@ -221,6 +234,32 @@ body.touch #pad {
   transition: opacity 0.4s;
 }
 #banner.show { opacity: 1; }
+
+/* ---------- the golden tea set window ---------- */
+#teaset {
+  position: absolute;
+  inset: calc(var(--u) * 8) calc(var(--u) * 8) calc(var(--u) * 8);
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--u) * 4) calc(var(--u) * 6);
+  z-index: 4;
+}
+.tea-head { display: flex; justify-content: space-between; align-items: center; }
+.tea-title { font-size: calc(var(--u) * 9); color: var(--gold); }
+.tea-close { font: inherit; font-size: calc(var(--u) * 7); background: none; border: 0; color: var(--ink); cursor: pointer; padding: calc(var(--u) * 1) calc(var(--u) * 2); }
+#tea-canvas {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: calc(var(--u) * 2) 0;
+  border-radius: calc(var(--u) * 3);
+  background: radial-gradient(ellipse at 50% 40%, #3a4ab0 0%, #141c5a 70%);
+  touch-action: none;
+  cursor: grab;
+}
+.tea-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 1.5) calc(var(--u) * 4); font-size: calc(var(--u) * 5); color: var(--quiet); }
+.tea-parts li.got { color: var(--gold); }
+.tea-note { margin: calc(var(--u) * 2) 0 0; text-align: center; font-size: calc(var(--u) * 4.5); color: var(--quiet); }
 
 /* ---------- small messages along the bottom ---------- */
 #toast {
@@ -411,6 +450,70 @@ body.touch #pad {
 .sky .piece[data-state="gap"] { outline: none; background: transparent; box-shadow: inset 0 0 0 calc(var(--u) * 0.6) rgba(255, 140, 140, 0.8); border-radius: 50%; }
 .sky .piece[data-state="rest"] { background: rgba(160, 190, 255, 0.4); border-radius: 50%; transform: scale(0.5); }
 
+/* a flowerbed: sprouts while Daisy plays, blooms once the pupil gets each one right */
+.picture.garden {
+  display: grid;
+  grid-template-columns: repeat(6, calc(var(--u) * 22));
+  gap: calc(var(--u) * 1) calc(var(--u) * 2);
+  padding: calc(var(--u) * 2) calc(var(--u) * 4) 0;
+  background: linear-gradient(180deg, transparent 70%, #6a4428 70%);
+  border-radius: calc(var(--u) * 2);
+}
+.garden .piece { height: calc(var(--u) * 22); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.garden .piece::before {
+  content: "";
+  width: calc(var(--u) * 11); height: calc(var(--u) * 11);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd840 0 22%, var(--paint) 24% 62%, transparent 64%);
+  filter: drop-shadow(0 0 calc(var(--u) * 0.4) rgba(0, 0, 0, 0.6));
+  transform: scale(0);
+  transition: transform 0.25s;
+}
+.garden .piece::after { content: ""; width: calc(var(--u) * 1); height: calc(var(--u) * 5); background: #4a9a3a; order: 2; }
+.garden .label { order: 3; font-size: calc(var(--u) * 3.4); color: #f8f0dc; opacity: 0; white-space: nowrap; }
+.garden .piece[data-state="solid"]::before { transform: scale(1); }
+.garden .piece[data-state="solid"] .label { opacity: 1; }
+.garden .piece[data-state="ghost"], .garden .piece[data-state="gap"] { outline: none; }
+.garden .piece[data-state="ghost"]::after { height: calc(var(--u) * 3); }
+.garden .piece[data-state="wobbly"] { transform: none; background: none; }
+.garden .piece[data-state="wobbly"]::before { transform: scale(0.6) translateY(calc(var(--u) * 4)); filter: grayscale(0.7); }
+.garden .piece[data-state="rest"]::after { visibility: hidden; }
+.garden .piece[data-state="empty"] { visibility: hidden; }
+
+/* a clock face with the hours round the edge */
+.picture.clock {
+  position: relative;
+  width: calc(var(--u) * 50);
+  height: calc(var(--u) * 50);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffaf0 0 62%, #e8dcc0 63%);
+  box-shadow: 0 0 0 calc(var(--u) * 1.4) #8a5a30, 0 0 0 calc(var(--u) * 2) #24161c;
+}
+.picture.clock::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); margin: calc(var(--u) * -1.2) 0 0 calc(var(--u) * -1.2); border-radius: 50%; background: #24161c; }
+.clock .piece { position: absolute; width: calc(var(--u) * 8); height: calc(var(--u) * 8); margin: calc(var(--u) * -4) 0 0 calc(var(--u) * -4); border-radius: 50%; display: grid; place-items: center; font-size: calc(var(--u) * 4.6); color: #b8aa90; text-shadow: none; }
+.clock .piece[data-state="ghost"] { outline: none; color: #8a7a60; background: rgba(0, 0, 0, 0.06); }
+.clock .piece[data-state="solid"] { background: var(--perfect); color: #3a2000; box-shadow: 0 0 calc(var(--u) * 2) #ffe28a; }
+.clock .piece[data-state="wobbly"] { background: #f0b0a0; color: var(--wrong); transform: rotate(20deg); }
+.clock .piece[data-state="gap"] { outline: none; box-shadow: inset 0 0 0 calc(var(--u) * 0.6) var(--wrong); }
+
+/* paper shapes, folded one per beat */
+.picture.shapes { display: grid; grid-template-columns: repeat(6, calc(var(--u) * 22)); gap: calc(var(--u) * 1.5) calc(var(--u) * 2); }
+.shapes .piece { height: calc(var(--u) * 20); display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 0.8); }
+.shapes .piece::before { content: ""; width: calc(var(--u) * 12); height: calc(var(--u) * 12); background: rgba(255, 255, 255, 0.25); transition: transform 0.2s; }
+.shapes .piece[data-shape="circle"]::before { border-radius: 50%; }
+.shapes .piece[data-shape="triangle"]::before { clip-path: polygon(50% 4%, 96% 92%, 4% 92%); }
+.shapes .piece[data-shape="star"]::before { clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 98%, 50% 76%, 20% 98%, 30% 60%, 0 38%, 38% 36%); }
+.shapes .piece[data-shape="diamond"]::before { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.shapes .piece[data-shape="heart"]::before { clip-path: polygon(50% 92%, 6% 46%, 6% 22%, 22% 8%, 38% 10%, 50% 24%, 62% 10%, 78% 8%, 94% 22%, 94% 46%); }
+.shapes .piece[data-state="solid"]::before { background: var(--paint); }
+.shapes .piece[data-state="wobbly"]::before { background: var(--paint); filter: grayscale(0.6); transform: rotate(35deg) scale(0.8); }
+.shapes .piece[data-state="ghost"], .shapes .piece[data-state="gap"] { outline: none; }
+.shapes .piece[data-state="gap"]::before { background: rgba(255, 140, 140, 0.35); }
+.shapes .piece[data-state="rest"]::before { visibility: hidden; }
+.shapes .piece[data-state="wobbly"] { transform: none; background: none; }
+.shapes .label { font-size: calc(var(--u) * 3.4); color: #f8f0dc; opacity: 0; }
+.shapes .piece[data-state="solid"] .label { opacity: 1; }
+
 /* the beat track */
 .track { display: grid; grid-template-columns: repeat(12, 1fr); gap: calc(var(--u) * 2); margin-top: auto; }
 .box {
@@ -459,6 +562,8 @@ body.touch #pad {
 .popup.gift { color: #ffb0d0; }
 .r-line { font-size: calc(var(--u) * 6); margin-bottom: calc(var(--u) * 3); }
 .r-line.gold { color: var(--gold); }
+.r-line.best { color: var(--quiet); }
+.r-line.best.perfect { color: #ffe890; font-size: calc(var(--u) * 6.5); text-shadow: 0 0 calc(var(--u) * 3) #ffd040; }
 #lesson-box .choices { font-size: calc(var(--u) * 8); margin-top: auto; }
 
 /* ---------- calibration ---------- */

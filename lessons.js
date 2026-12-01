@@ -3,14 +3,20 @@
 //
 // pattern: one slot per beat. Each is 'up', 'down', 'left', 'right' or 'rest'
 //          (a rest passes when the player presses nothing).
-// subject: which picture grows on screen: 'counting', 'spelling' or 'calendar'.
+// subject: which picture grows on screen: 'counting' (a block tower), 'spelling' (letter cards),
+//          'calendar' (a sticker chart), 'times' (an apple crate), 'words' (word cards),
+//          'palette' (paint blobs), 'sky' (stars), 'garden' (flowers bloom), 'clock' (a clock
+//          face) or 'shapes' (paper shapes).
+// title:   (optional) the lesson's name; otherwise the subject's.
 // word:    for spelling, one character per slot (a space sits on a rest).
 // guided:  shows the next arrow faintly while the player answers.
 // times:   (optional) when each note falls, in beats from the start of the phrase.
 //          Leave it out for one note per beat. 2.5 is an offbeat: the "and" after beat 2.
 // perRow:  for times tables, how many apples make one group.
-// words:   for 'words', 'palette' and 'sky' subjects, a word per slot ('' on a rest).
-// colors:  for 'palette', the paint colour per slot.
+// words:   for 'words', 'palette', 'garden' and 'shapes', a word per slot ('' on a rest).
+// colors:  for 'palette', 'garden' and 'shapes', a colour per slot.
+// shapes:  for 'shapes', circle, triangle, square, star, heart or diamond per slot.
+// days:    for 'calendar', the five school-day names (English by default); weekend: its label.
 
 const LESSONS = [
   {
@@ -104,5 +110,128 @@ const LESSONS = [
     perfectsForBonus: 8,
     guided: false,
     intro: 'Looong-short, looong-short, like a camel walking. Each note lights a star.',
+  },
+
+  // ----- Fernhollow, inside the houses -----
+  {
+    id: 'flower-names',
+    pupil: 'Oona',
+    title: 'Flowers in the garden',
+    subject: 'garden',
+    bpm: 92,
+    words: ['ROSE', 'LILY', 'DAISY', '', 'IRIS', 'POPPY', 'TULIP', '', 'VIOLET', 'PANSY', 'ASTER', ''],
+    colors: ['#e84858', '#f8f0f0', '#ffffff', '', '#7a5ad8', '#e83a2a', '#f070a0', '', '#8a4ac8', '#f0b040', '#b878e8', ''],
+    pattern: ['up', 'right', 'up', 'rest', 'left', 'left', 'down', 'rest', 'up', 'right', 'down', 'rest'],
+    passAt: 9,
+    perfectsForBonus: 6,
+    guided: false,
+    intro: 'Rose, lily, daisy… and a rest to smell them. Every flower you get right blooms.',
+  },
+  {
+    id: 'telling-time',
+    pupil: 'Bram',
+    title: 'Telling the time',
+    subject: 'clock',
+    bpm: 88,
+    pattern: ['up', 'right', 'right', 'down', 'down', 'left', 'left', 'up', 'right', 'down', 'left', 'up'],
+    times: [0, 1, 2, 2.5, 3, 4, 5, 5.5, 6, 7, 7.5, 8],
+    passAt: 9,
+    perfectsForBonus: 6,
+    guided: false,
+    intro: 'Round the clock from one to twelve. Some hours tick by twice as fast!',
+  },
+
+  // ----- Sakurazaka, inside the houses -----
+  {
+    id: 'japanese-colours',
+    pupil: 'Sora',
+    title: 'Colours in Japanese',
+    subject: 'palette',
+    bpm: 96,
+    words: ['AKA', 'AO', 'KIIRO', 'MIDORI', '', 'SHIRO', 'KURO', 'MOMO', 'MURASAKI', '', 'CHA', 'AKA'],
+    colors: ['#e03838', '#3a6ad8', '#f0c828', '#3aa848', '', '#f8f8f4', '#2a2a30', '#f08ab0', '#8a4ac8', '', '#8a5a30', '#e03838'],
+    pattern: ['up', 'down', 'up', 'right', 'rest', 'left', 'right', 'up', 'down', 'rest', 'left', 'up'],
+    times: [0, 0.5, 1, 2, 3, 4, 4.5, 5, 6, 7, 8, 8.5],
+    passAt: 9,
+    perfectsForBonus: 6,
+    guided: false,
+    intro: 'Aka, ao, kiiro! Red, blue, yellow. Listen for the quick pairs.',
+  },
+  {
+    id: 'origami-shapes',
+    pupil: 'Kaito',
+    title: 'Origami shapes',
+    subject: 'shapes',
+    bpm: 100,
+    words: ['MARU', 'SANKAKU', 'SHIKAKU', 'HOSHI', '', 'MARU', 'HOSHI', 'SANKAKU', 'SHIKAKU', '', 'HOSHI', 'MARU'],
+    shapes: ['circle', 'triangle', 'square', 'star', '', 'circle', 'star', 'triangle', 'square', '', 'star', 'circle'],
+    colors: ['#e04848', '#3a9ad8', '#f0b030', '#f070a0', '', '#58b848', '#e04848', '#9a5ad8', '#3a9ad8', '', '#f0b030', '#58b848'],
+    pattern: ['up', 'right', 'down', 'left', 'rest', 'up', 'left', 'right', 'down', 'rest', 'left', 'up'],
+    times: [0, 1, 1.5, 2, 3, 4, 5, 5.5, 6, 7, 8, 8.5],
+    passAt: 9,
+    perfectsForBonus: 6,
+    guided: false,
+    intro: 'Maru is a circle, sankaku a triangle, shikaku a square, hoshi a star. Fold along!',
+  },
+
+  // ----- Costa Azul, inside the houses -----
+  {
+    id: 'italian-words',
+    pupil: 'Giulia',
+    title: 'Italian words',
+    subject: 'words',
+    bpm: 104,
+    words: ['CIAO', 'SI', 'GRAZIE', 'PREGO', '', 'SCUSI', 'BRAVO', 'BELLO', 'AMICO', '', 'SALVE', 'CIAO'],
+    pattern: ['up', 'up', 'right', 'left', 'rest', 'down', 'up', 'right', 'up', 'rest', 'left', 'down'],
+    times: [0, 0.5, 1, 2, 3, 4, 4.5, 5, 6, 7, 8, 8.5],
+    passAt: 9,
+    perfectsForBonus: 6,
+    guided: false,
+    intro: 'Ciao, sì, grazie, prego! Hello, yes, thank you, you’re welcome.',
+  },
+  {
+    id: 'italian-days',
+    pupil: 'Nico',
+    title: 'Days in Italian',
+    subject: 'calendar',
+    days: ['LUN', 'MAR', 'MER', 'GIO', 'VEN'],
+    bpm: 100,
+    pattern: ['up', 'right', 'up', 'left', 'down', 'rest', 'down', 'left', 'up', 'right', 'up', 'rest'],
+    times: [0, 0.5, 1, 2, 2.5, 3, 4, 4.5, 5, 6, 6.5, 7],
+    passAt: 9,
+    perfectsForBonus: 6,
+    guided: false,
+    intro: 'Lunedì, martedì, mercoledì… then a rest for the weekend. Some days go by quickly!',
+  },
+
+  // ----- The Oasis of Zahra, inside the houses -----
+  {
+    id: 'threes-dates',
+    pupil: 'Omar',
+    title: 'Three-times table',
+    subject: 'times',
+    perRow: 3,
+    bpm: 92,
+    pattern: ['up', 'up', 'right', 'down', 'down', 'left', 'up', 'right', 'up', 'down', 'left', 'down'],
+    times: [0, 0.5, 1, 2, 2.5, 3, 4, 4.5, 5, 6, 6.5, 7],
+    passAt: 9,
+    perfectsForBonus: 6,
+    guided: false,
+    intro: 'Three to a bunch: one-and-two! Three, six, nine, twelve.',
+  },
+  {
+    id: 'desert-flowers',
+    pupil: 'Yasmin',
+    title: 'Desert flowers',
+    subject: 'garden',
+    bpm: 96,
+    words: ['JASMINE', 'ROSE', 'LOTUS', '', 'POPPY', 'IRIS', 'LILY', '', 'LAVENDER', 'DAISY', 'ORCHID', ''],
+    colors: ['#ffffff', '#e84858', '#f8a0c0', '', '#e83a2a', '#7a5ad8', '#f8f0f0', '', '#9a7ad8', '#ffffff', '#d870d8', ''],
+    pattern: ['left', 'up', 'right', 'rest', 'down', 'up', 'left', 'rest', 'right', 'up', 'down', 'rest'],
+    times: [0, 0.75, 1.5, 2, 3, 3.75, 4.5, 5, 6, 6.75, 7.5, 8],
+    passAt: 9,
+    perfectsForBonus: 6,
+    guided: false,
+    intro: 'Jasmine, rose, lotus… a long-short rhythm, like the breeze through the palms.',
   },
 ]

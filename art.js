@@ -489,11 +489,40 @@ const Art = (() => {
     [20, (g, px, py) => boulder(g, px, py, { base: '#c8946a', dark: '#a87450', light: '#e8b88a' })],
   ])
 
+  // ---------- floors for rooms in themed places ----------
+  // Tatami mats with green cloth edges.
+  function tatami(g, px, py, x, y) {
+    R(g, '#cdbf80', px, py, T, T)
+    for (let k = 1; k < T; k += 2) R(g, '#bfae6e', px, py + k, T, 1)
+    if (y % 2 === 0) R(g, '#3a5a3a', px, py, T, 2)
+    if ((x + (y >> 1)) % 2 === 0) R(g, '#3a5a3a', px, py, 2, T)
+    R(g, '#ddd098', px + 3, py + 4, 6, 1)
+  }
+  // Warm terracotta tiles.
+  function terracotta(g, px, py, x, y) {
+    R(g, '#b86440', px, py, T, T)
+    for (const [sx, sy] of [[0, 0], [8, 0], [0, 8], [8, 8]]) {
+      const k = hash(x * 2 + sx, y * 2 + sy, 7) % 3
+      R(g, ['#d8845a', '#d0784e', '#e0906a'][k], px + sx + 1, py + sy + 1, 7, 7)
+      R(g, '#eaa07a', px + sx + 1, py + sy + 1, 7, 1)
+    }
+  }
+  // Painted mosaic tiles: a little star in every one.
+  function mosaic(g, px, py) {
+    R(g, '#f0e4cc', px, py, T, T)
+    R(g, '#d8c8a8', px, py + 15, T, 1)
+    R(g, '#d8c8a8', px + 15, py, 1, T)
+    R(g, '#2a7ab0', px + 6, py + 3, 3, 9)
+    R(g, '#2a7ab0', px + 3, py + 6, 9, 3)
+    R(g, '#f0c040', px + 7, py + 7, 1, 1)
+    for (const [cx, cy] of [[0, 0], [13, 0], [0, 13], [13, 13]]) R(g, '#3aa890', px + cx, py + cy, 2, 2)
+  }
+
   // Each theme swaps some tile letters for its own art; anything it doesn't list looks like the meadow.
   const THEMES = {
-    blossom: { g: blossomGrass, ',': blossomFlowers, '=': flagstones, t: BLOSSOM_EDGE, w: koiPond, b: azalea },
-    seaside: { g: sand, ',': beachFlowers, '=': cobbles, t: SEASIDE_EDGE, w: sea, p: pier, b: shrub, o: beachRock },
-    desert: { g: dune, ',': dryTuft, '=': clay, t: DESERT_EDGE, w: oasis, b: cactus, o: sandstone },
+    blossom: { g: blossomGrass, ',': blossomFlowers, '=': flagstones, t: BLOSSOM_EDGE, w: koiPond, b: azalea, '.': tatami },
+    seaside: { g: sand, ',': beachFlowers, '=': cobbles, t: SEASIDE_EDGE, w: sea, p: pier, b: shrub, o: beachRock, '.': terracotta },
+    desert: { g: dune, ',': dryTuft, '=': clay, t: DESERT_EDGE, w: oasis, b: cactus, o: sandstone, '.': mosaic },
   }
 
   // ---------- indoor tiles ----------
@@ -922,7 +951,7 @@ const Art = (() => {
       },
     },
     desk: {
-      draw(g, px, py, W) {
+      draw(g, px, py, W, H, f) {
         R(g, 'rgba(20,10,0,0.25)', px + 2, py + 13, W - 4, 3)
         R(g, OUT, px + 1, py + 6, W - 2, 10)
         R(g, '#8a5a34', px + 2, py + 7, W - 4, 8)
@@ -933,8 +962,21 @@ const Art = (() => {
         for (const [lx, ly, lw, c] of [[9, -4, 7, '#7ad0f0'], [11, -2, 9, '#f0c060'], [11, 0, 5, '#a0e080'], [9, 2, 8, '#7ad0f0']]) R(g, c, px + lx, py + ly, lw, 1)
         R(g, OUT, px + 14, py + 7, 4, 2)
         R(g, '#d8d8e0', px + 9, py + 10, 14, 2) // keyboard
-        R(g, '#f8f8f8', px + 26, py + 8, 3, 4) // a mug
-        R(g, OUT, px + 29, py + 9, 1, 2)
+        if (f && f.tea) {
+          // the golden tea set Pauly is putting back together
+          const gx = px + 24
+          const gy = py + 2
+          R(g, OUT, gx, gy + 2, 8, 7)
+          R(g, '#e8b830', gx + 1, gy + 3, 6, 5)
+          R(g, '#fff0a0', gx + 2, gy + 3, 2, 2)
+          if (f.tea > 1) { R(g, OUT, gx + 7, gy + 3, 3, 2); R(g, '#e8b830', gx + 8, gy + 3, 1, 1) } // spout
+          if (f.tea > 2) { R(g, OUT, gx - 2, gy + 3, 2, 4); R(g, '#c89820', gx - 1, gy + 4, 1, 2) } // handle
+          if (f.tea > 3) { R(g, OUT, gx + 2, gy, 4, 3); R(g, '#e8b830', gx + 3, gy + 1, 2, 1) } // lid
+          if (f.tea > 4) { R(g, OUT, gx - 3, gy + 9, 14, 2); R(g, '#e8b830', gx - 2, gy + 9, 12, 1) } // tray
+        } else {
+          R(g, '#f8f8f8', px + 26, py + 8, 3, 4) // a mug
+          R(g, OUT, px + 29, py + 9, 1, 2)
+        }
       },
     },
     house: {
@@ -1239,6 +1281,15 @@ const Art = (() => {
     bert: { H: '#7a5a3a', h: '#523a24', i: '#a8845a', R: '#7a5a3a', D: '#8a6a4a', d: '#5e462e', l: '#b8987a', lower: 'shorts', hair: 'short' },
     // Daisy's husband
     pauly: { H: '#6a4428', h: '#482c18', i: '#9a6a44', R: '#6a4428', D: '#2a9a9a', d: '#1a6e70', l: '#5ac8c8', lower: 'shorts', hair: 'short' },
+    // pupils inside the village houses
+    oona: { H: '#e8a040', h: '#b07818', i: '#ffd890', R: '#58a848', D: '#58a848', d: '#3a7a30', l: '#90d878' },
+    bram: { H: '#4a3020', h: '#2a1a10', i: '#7a5838', R: '#4a3020', D: '#8a5a30', d: '#5e3c1c', l: '#b8865a', lower: 'shorts', hair: 'short' },
+    sora: { H: '#2a2030', h: '#16101c', i: '#5a5070', R: '#3a9ad8', D: '#3a9ad8', d: '#2470a8', l: '#8ad0f8' },
+    kaito: { H: '#1e1a24', h: '#0e0a14', i: '#4a4460', R: '#1e1a24', D: '#e05858', d: '#a83838', l: '#f89090', lower: 'shorts', hair: 'short' },
+    giulia: { H: '#5a3418', h: '#3a1e0a', i: '#8a5a30', R: '#f0c828', D: '#f0c828', d: '#c09818', l: '#fff0a0', S: '#f0c49a', s: '#d4a070' },
+    nico: { H: '#2a1a10', h: '#160c04', i: '#5a3a20', R: '#2a1a10', D: '#3a78c8', d: '#2458a0', l: '#7ab0f0', lower: 'shorts', hair: 'short', S: '#e8b888', s: '#c89060' },
+    omar: { H: '#1a1210', h: '#0a0604', i: '#4a3428', R: '#1a1210', D: '#e0a030', d: '#b07818', l: '#f8d070', lower: 'shorts', hair: 'short', S: '#a86a40', s: '#8a5230' },
+    yasmin: { H: '#2a1810', h: '#140a04', i: '#5a3a28', R: '#d870d8', D: '#d870d8', d: '#a848a8', l: '#f0a8f0', S: '#c88a5a', s: '#a86a40' },
     // Sakurazaka
     hana: { H: '#1e1a24', h: '#0e0a14', i: '#4a4460', R: '#f8a8c8', D: '#e04868', d: '#a82848', l: '#f890a8' },
     kenji: { H: '#1e1a24', h: '#0e0a14', i: '#4a4460', R: '#1e1a24', D: '#3a5a9a', d: '#243c70', l: '#6a8ac8', lower: 'shorts', hair: 'short' },

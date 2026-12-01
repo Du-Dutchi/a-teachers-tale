@@ -68,13 +68,43 @@ const Lesson = (() => {
       accent: () => false,
       sticker: () => '',
     },
+    garden: {
+      title: 'Flowers',
+      layout: 'garden',
+      labels: (l) => l.pattern.map((_, i) => (l.words || [])[i] || ''),
+      paint: (i, l) => (l.colors || [])[i] || '#f070a0',
+      accent: () => false,
+      sticker: () => '',
+    },
+    clock: {
+      title: 'Telling the time',
+      layout: 'clock',
+      labels: (l) => l.pattern.map((_, i) => String(i + 1)),
+      // the hours sit round the face, one o'clock at the top right
+      place: (i, n) => {
+        const a = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2
+        return [50 + Math.cos(a) * 40, 50 + Math.sin(a) * 40]
+      },
+      accent: () => false,
+      sticker: () => '',
+    },
+    shapes: {
+      title: 'Shapes',
+      layout: 'shapes',
+      labels: (l) => l.pattern.map((_, i) => (l.words || [])[i] || ''),
+      paint: (i, l) => (l.colors || [])[i] || '#e04848',
+      shape: (i, l) => (l.shapes || [])[i] || 'circle',
+      accent: () => false,
+      sticker: () => '',
+    },
     calendar: {
       title: 'Days of the week',
       layout: 'strip',
       labels: (l) => {
-        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+        const days = l.days || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+        const weekend = l.weekend || 'Wkend'
         let d = 0
-        return l.pattern.map((p) => (p === 'rest' ? ((d = 0), 'Wkend') : days[d++ % 5]))
+        return l.pattern.map((p) => (p === 'rest' ? ((d = 0), weekend) : days[d++ % days.length]))
       },
       accent: () => false,
       sticker: (state) => ({ solid: '☀', wobbly: '☀', rest: '☾', ghost: '·', gap: '·' })[state] || '',
@@ -143,7 +173,7 @@ const Lesson = (() => {
     screen = null
     const s = session
     session = null
-    if (s && s.onFinish) s.onFinish({ pass: s.passed, coins: s.coins, attempts: s.attempts, bonusUsed: s.bonusUsed || 0, prefillUsed: !!s.prefillUsed && s.attempts > 0 })
+    if (s && s.onFinish) s.onFinish({ pass: s.passed, coins: s.coins, attempts: s.attempts, bonusUsed: s.bonusUsed || 0, prefillUsed: !!s.prefillUsed && s.attempts > 0, bestScore: s.bestScore, perfect: !!s.perfect })
   }
 
   // ---------- calibration, saved between visits ----------
@@ -297,8 +327,9 @@ const Lesson = (() => {
 
   // bonus (optional): { coins, uses, label } — extra coins on each pass, for up to `uses` passes.
   // prefill (optional): how many notes of the first attempt are already filled in (Pauly's help).
-  function start(lesson, { practice = false, onFinish, bonus = null, prefill = 0 } = {}) {
-    open({ lesson, practice, onFinish, coins: 0, passed: false, attempts: 0, bonus: bonus && { ...bonus }, bonusUsed: 0, prefill })
+  // best (optional): the best score from earlier visits, { score, total, perfect }.
+  function start(lesson, { practice = false, onFinish, bonus = null, prefill = 0, best = null } = {}) {
+    open({ lesson, practice, onFinish, coins: 0, passed: false, attempts: 0, bonus: bonus && { ...bonus }, bonusUsed: 0, prefill, best, bestScore: null, perfect: false })
     startLesson()
   }
 
@@ -378,6 +409,7 @@ const Lesson = (() => {
     const pieces = lesson.pattern.map((_, i) => {
       const p = el('div', 'piece' + (pic.accent(i) ? ' accent' : ''))
       if (pic.paint) p.style.setProperty('--paint', pic.paint(i, lesson))
+      if (pic.shape) p.dataset.shape = pic.shape(i, lesson)
       if (pic.place) {
         const [x, y] = pic.place(i, N)
         p.style.left = `${x}%`
@@ -614,6 +646,25 @@ const Lesson = (() => {
         ? 'No coins this time. Repeat lessons always pay when you pass.'
         : `${parts.join(', ')} = ${coins} coins` +
           (bonus ? '' : ` (the timing bonus needs ${lesson.perfectsForBonus} Perfects; you got ${perfects})`)
+
+    // Best score: notes Daisy got right herself (Pauly's don't count). A perfect lesson is every
+    // note right with no help, and it's what the golden tea set asks for.
+    const gifts = n('gift')
+    const own = points - gifts
+    const before = Math.max(session.best ? session.best.score : -1, session.bestScore ?? -1)
+    const perfectRun = !practice && gifts === 0 && points === N
+    let bestLine = ''
+    if (!practice) {
+      session.bestScore = Math.max(session.bestScore ?? -1, own)
+      if (perfectRun) session.perfect = true
+      const best = Math.max(before, own)
+      if (perfectRun) bestLine = `★ Perfect lesson! Every note right, all on your own. Best: ${N}/${N}`
+      else if (own > before) bestLine = `New best: ${own}/${N}!`
+      else bestLine = `Best: ${best}/${N}${session.best && session.best.perfect ? ' ★' : ''}`
+      if (gifts && points === N) bestLine += ' (Pauly’s notes don’t count towards a perfect lesson)'
+    }
+    $('#r-best').textContent = bestLine
+    $('#r-best').classList.toggle('perfect', perfectRun)
 
     showScreen('results')
     setMenu($('#r-choices'), ['Continue', 'Try again'], (o) => (o === 'Continue' ? close() : startLesson()))

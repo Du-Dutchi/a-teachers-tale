@@ -30,6 +30,8 @@
     stars: new Set(), // star ids earned
     gates: new Set(), // gate ids paid for
     noticesRead: 0, // how many noticeboard notes Daisy has read
+    best: {}, // lesson id -> { score, total, perfect }: the best Daisy has done, and any perfect lesson
+    tea: { held: [], given: [] }, // golden tea set pieces Daisy is carrying, and ones Pauly has fitted
     busy: false, // a conversation, menu or lesson is running
     warp: null,
     time: 0,
@@ -325,10 +327,17 @@
     const was = pauly.dir
     if (pauly.activity !== 'pc') pauly.dir = OPPOSITE[state.player.dir]
     const options = []
+    const held = state.tea.held.length
+    if (held) options.push(held > 1 ? `Give Pauly the golden pieces (${held})` : `Give Pauly the golden ${teaPart(state.tea.held[0]).name}`)
+    if (state.tea.given.length) options.push('Look at the golden tea set')
+    else options.push('Ask about the golden tea set')
     if (state.items.chocolate > 0) options.push(`${PAULY.ask} (${state.items.chocolate} left)`)
     options.push('See you later')
     const choice = options[await ask(PAULY.name, pick(a.lines), options)]
-    if (choice.startsWith(PAULY.ask)) {
+    if (choice.startsWith('Give Pauly the golden')) await givePieces()
+    else if (choice === 'Look at the golden tea set') await TeaSet.open([...state.tea.given])
+    else if (choice === 'Ask about the golden tea set') await talk(PAULY.name, TEA_SET.legend)
+    else if (choice.startsWith(PAULY.ask)) {
       if (state.paulyHelp > 0) await talk(PAULY.name, PAULY.already)
       else {
         state.items.chocolate--
@@ -774,7 +783,25 @@
 
   // ---------- lessons ----------
   function runLesson(lesson, practice, bonus = null, prefill = 0) {
-    return new Promise((resolve) => Lesson.start(lesson, { practice, bonus, prefill, onFinish: resolve }))
+    const best = state.best[lesson.id] || null
+    return new Promise((resolve) => Lesson.start(lesson, { practice, bonus, prefill, best, onFinish: resolve }))
+  }
+
+  // "Best: 10/12", with a star for a perfect lesson.
+  function bestText(lessonId) {
+    const b = state.best[lessonId]
+    return b ? `${b.score}/${b.total}${b.perfect ? ' ★' : ''}` : ''
+  }
+
+  // Keep the best score for a lesson, and note any perfect lesson (every note right, no help).
+  function recordBest(lesson, result) {
+    if (result.bestScore === null || result.bestScore === undefined || result.bestScore < 0) return false
+    const total = lesson.pattern.length
+    const prev = state.best[lesson.id] || { score: 0, total, perfect: false }
+    const firstPerfect = result.perfect && !prev.perfect
+    state.best[lesson.id] = { score: Math.max(prev.score, result.bestScore), total, perfect: prev.perfect || result.perfect }
+    save()
+    return firstPerfect
   }
 
   async function talkTo(person) {
@@ -783,13 +810,14 @@
     if (!lesson) return talk(person.name, person.lines || ['…'])
 
     const repeat = state.passed.has(lesson.id)
+    const best = bestText(lesson.id)
     if (repeat) {
       await talk(person.name, person.after)
-      const again = await ask('Daisy', `Go over it again with ${person.name}? Repeat lessons still pay.`, ['Yes, once more', 'Not now'])
+      const again = await ask('Daisy', `Go over it again with ${person.name}? Repeat lessons still pay.${best ? ` (Best: ${best})` : ''}`, ['Yes, once more', 'Not now'])
       if (again !== 0) return
     } else {
       await talk(person.name, person.before)
-      const go = await ask('Daisy', `Ready for your lesson, ${person.name}?`, ['Let’s begin', 'Not yet'])
+      const go = await ask('Daisy', `Ready for your lesson, ${person.name}?${best ? ` (Best: ${best})` : ''}`, ['Let’s begin', 'Not yet'])
       if (go !== 0) return
     }
 
@@ -801,6 +829,7 @@
     state.coins += result.coins
     eddie.happy = Math.max(0, eddie.happy - result.bonusUsed)
     if (result.prefillUsed) state.paulyHelp = Math.max(0, state.paulyHelp - 1)
+    const newPerfect = recordBest(lesson, result)
     if (result.pass && !repeat) {
       state.passed.add(lesson.id)
       save()
@@ -811,6 +840,40 @@
     save()
     if (result.bonusUsed && eddie.happy === 0) await talk('', ['Eddie’s treat has worn off. He’s still a very good boy.'])
     await checkStars()
+    if (newPerfect) await checkTeaParts()
+  }
+
+  // ---------- the golden tea set ----------
+  // A part is found once every lesson in its village has had a perfect lesson.
+  const teaPart = (id) => TEA_SET.parts.find((p) => p.id === id)
+  async function checkTeaParts() {
+    for (const part of TEA_SET.parts) {
+      if (state.tea.held.includes(part.id) || state.tea.given.includes(part.id)) continue
+      if (!part.lessons.every((id) => state.best[id] && state.best[id].perfect)) continue
+      state.tea.held.push(part.id)
+      save()
+      Lesson.jingle()
+      await talk('', [
+        `✦ Every pupil in ${part.village} has had a perfect lesson! Daisy found a piece of the golden tea set: the ${part.name}!`,
+        'Daisy: It’s beautiful. I’ll take it home to Pauly.',
+      ])
+    }
+  }
+
+  // Pauly fits the pieces Daisy brings him onto the set.
+  async function givePieces() {
+    const names = state.tea.held.map((id) => `the ${teaPart(id).name}`)
+    state.tea.given.push(...state.tea.held)
+    state.tea.held = []
+    save()
+    Lesson.jingle()
+    const done = state.tea.given.length === TEA_SET.parts.length
+    await talk(PAULY.name, [
+      `Ooh! ${names.join(' and ').replace(/^t/, 'T')}! Let me fit ${names.length > 1 ? 'them' : 'it'} on… there.`,
+      done ? 'Pauly: That’s every piece. The golden tea set is whole again! Shall we have a cup?' : `Pauly: That’s ${state.tea.given.length} of ${TEA_SET.parts.length} pieces. It’s starting to look like something!`,
+    ])
+    const look = await ask(PAULY.name, 'Want to see it?', ['Yes, show me', 'Later'])
+    if (look === 0) await TeaSet.open([...state.tea.given])
   }
 
   // ---------- stars, the noticeboard, gates ----------
@@ -852,13 +915,24 @@
     await talk('', [info.opened])
   }
 
+  // The notebook: a page per village with each pupil's best score, then the tea set.
   async function notebook() {
-    const pupils = people.filter((p) => p.lesson && present(p))
-    const lines = pupils.map((p) => {
-      const l = lessonById(p.lesson)
-      return `${state.passed.has(l.id) ? '✓' : '·'} ${p.name}: ${Lesson.title(l)}`
-    })
-    await talk('Notebook', [lines.join('\n') || 'No pupils yet.', `Stars: ${state.stars.size} of ${STARS.length}. Coins: ${state.coins}.`])
+    const pages = []
+    for (const part of TEA_SET.parts) {
+      const pupils = people.filter((p) => p.lesson && present(p) && part.lessons.includes(p.lesson))
+      if (!pupils.length) continue
+      const found = state.tea.given.includes(part.id) || state.tea.held.includes(part.id)
+      const lines = pupils.map((p) => {
+        const l = lessonById(p.lesson)
+        const best = bestText(l.id)
+        return `${state.passed.has(l.id) ? '✓' : '·'} ${p.name}: ${Lesson.title(l)}${best ? `, best ${best}` : ''}`
+      })
+      pages.push(`${part.village}${found ? ' ✦' : ''}\n${lines.join('\n')}`)
+    }
+    const given = state.tea.given.map((id) => teaPart(id).name)
+    const teaLine = given.length ? `Golden tea set: ${given.join(', ')} (${given.length} of ${TEA_SET.parts.length})` : `Golden tea set: no pieces yet (${TEA_SET.parts.length} to find)`
+    pages.push(`Stars: ${state.stars.size} of ${STARS.length}. Coins: ${state.coins}.\n${teaLine}\n★ = a perfect lesson: every note right, no help.`)
+    await talk('Notebook', pages)
   }
 
   // ---------- saving ----------
@@ -883,6 +957,8 @@
       noticesRead: state.noticesRead,
       birdIntro: !!state.birdIntro,
       paulyHelp: state.paulyHelp || 0,
+      best: state.best,
+      tea: state.tea,
       eddie: {
         following: eddie.mode === 'follow' || eddie.mode === 'chase', // caught mid-chase, he's still nearby
         happy: eddie.happy,
@@ -901,6 +977,8 @@
     state.items = { treat: 0, chocolate: 0, ...(d.items || {}) }
     // older saves stored a yes/no; a yes becomes a full set of lessons
     state.paulyHelp = typeof d.paulyHelp === 'number' ? d.paulyHelp : d.paulyHelp ? PAULY.lessons : 0
+    state.best = d.best || {}
+    state.tea = { held: [], given: [], ...(d.tea || {}) }
     state.passed = new Set(d.passed || [])
     state.tried = new Set(d.tried || [])
     state.stars = new Set(d.stars || [])
@@ -1285,6 +1363,7 @@
     for (const f of furniture) {
       if (f.gate) f.open = state.gates.has(f.gate)
       if (f.kind === 'starchart') Object.assign(f, { earned: state.stars.size, total: STARS.length })
+      if (f.kind === 'desk') f.tea = state.tea.given.length // Pauly's golden tea set, as far as it's got
       if (f.kind === 'noticeboard') {
         f.notes = NOTICES.filter((n) => state.stars.size >= n.stars).length
         f.fresh = f.notes > state.noticesRead
@@ -1339,7 +1418,12 @@
 
     for (const draw of sky) draw()
     const next = nextPupil()
-    if (next && next.map === state.mapId && !state.busy) Art.marker(g, next.x * T, next.y * T, state.time)
+    // A "!" over every pupil here who hasn't had their lesson yet.
+    if (!state.busy) {
+      for (const q of people) {
+        if (q.map === state.mapId && q.lesson && present(q) && !state.passed.has(q.lesson)) Art.marker(g, q.x * T, q.y * T, state.time)
+      }
+    }
 
     // The magpie, the strike cue, Daisy's swat, and floating words.
     if (bird.phase !== 'away') Art.magpie(g, bird.x, bird.y, bird.alt, bird.flip, state.time, bird.phase === 'stunned')
@@ -1375,15 +1459,23 @@
   const starsEl = document.getElementById('stars')
   const chocEl = document.getElementById('chocolate')
   const helpEl = document.getElementById('help')
+  const pieceEl = document.getElementById('piece')
   let hudKey = ''
   function hud() {
     const next = nextPupil()
     // once the road to a pupil is open, the hint stops asking Daisy to pay for it
     const hint = next && (next.gate && state.gates.has(next.gate) && next.hintOpen ? next.hintOpen : next.hint)
-    const goal = next ? hint || `Teach ${next.name}` : 'Every lesson done! Thanks for playing.'
-    const key = `${state.coins}|${goal}|${state.items.treat}|${state.items.chocolate}|${eddie.happy}|${state.stars.size}|${state.paulyHelp}`
+    const allPieces = state.tea.given.length === TEA_SET.parts.length
+    const goal = state.tea.held.length
+      ? 'Take the golden tea set piece home to Pauly'
+      : next
+        ? hint || `Teach ${next.name}`
+        : allPieces ? 'Every lesson done, and the tea set is whole! Thanks for playing.' : 'Give every pupil a perfect lesson to find the golden tea set'
+    const key = `${state.coins}|${goal}|${state.items.treat}|${state.items.chocolate}|${eddie.happy}|${state.stars.size}|${state.paulyHelp}|${state.tea.held.length}`
     if (key === hudKey) return
     hudKey = key
+    pieceEl.hidden = !state.tea.held.length
+    pieceEl.querySelector('span').textContent = state.tea.held.length
     coinsEl.textContent = `${state.coins}`
     starsEl.querySelector('span').textContent = state.stars.size
     goalEl.textContent = goal
@@ -1446,7 +1538,11 @@
   if (resumed) {
     enterMap(resumed)
     requestAnimationFrame(loop)
-    run(checkStars) // a star earned just before the game was closed is still awarded
+    // a star or tea set piece earned just before the game was closed is still awarded
+    run(async () => {
+      await checkStars()
+      await checkTeaParts()
+    })
   } else {
     enterMap(START.map)
     requestAnimationFrame(loop)

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>A Teacher's Tale</title>
   <meta name="claude:viewport-fit-sides" content="cover">
+  <link rel="icon" type="image/jpeg" href="assets/icon.jpg">
+  <link rel="apple-touch-icon" href="assets/icon.jpg">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -19,6 +21,7 @@
       <span id="treats" class="panel treats" title="Dog treats" hidden><i class="bone"></i><span>0</span></span>
       <span id="chocolate" class="panel chocolate" title="Chocolate (Pauly loves it)" hidden><i class="bar"></i><span>0</span></span>
       <span id="happy" class="panel happy" title="Eddie is happy for this many more lessons" hidden>♥ <span>0</span></span>
+      <span id="piece" class="panel piece" title="Golden tea set pieces to take home to Pauly" hidden>✦ <span>0</span></span>
       <span id="help" class="panel help" title="Lessons left with Pauly's help (3 notes filled in each)" hidden>✎ Pauly <span>0</span></span>
       <span class="panel goal"><span id="goal"></span></span>
       <span id="place" hidden></span>
@@ -27,11 +30,10 @@
     <div id="banner" class="gbox"></div>
 
     <button id="start" type="button">
-      <span class="gbox start-card">
-        <span class="start-title">A Teacher's Tale</span>
-        <span class="start-sub">Click to play</span>
-        <span class="start-keys">Arrow keys to walk · Space to talk · Esc for the menu · M to mute</span>
-      </span>
+      <img class="start-cover" src="assets/cover.webp" alt="">
+      <span class="start-title">A Teacher's Tale</span>
+      <span class="start-sub">Click to play</span>
+      <span class="start-keys">Arrow keys to walk · Space to talk · Esc for the menu · M to mute</span>
     </button>
     <div id="toast" class="gbox"></div>
 
@@ -40,6 +42,17 @@
       <div class="text"></div>
       <ul class="choices"></ul>
       <div class="more">▼</div>
+    </div>
+
+    <!-- The golden tea set, in 3D -->
+    <div id="teaset" class="gbox" hidden>
+      <div class="tea-head">
+        <span class="tea-title">The Golden Tea Set</span>
+        <button id="tea-close" type="button" class="tea-close" aria-label="Close">✕</button>
+      </div>
+      <canvas id="tea-canvas" aria-label="A 3D model of the golden tea set, as far as it has been put together"></canvas>
+      <ul id="tea-parts" class="tea-parts"></ul>
+      <p id="tea-note" class="tea-note"></p>
     </div>
 
     <!-- The lesson mini-game, in a text box at the bottom of the screen -->
@@ -62,6 +75,7 @@
         <div id="r-dots" class="dots"></div>
         <div id="r-stats" class="r-line"></div>
         <div id="r-coins" class="r-line gold"></div>
+        <div id="r-best" class="r-line best"></div>
         <ul id="r-choices" class="choices"></ul>
       </section>
 
@@ -107,6 +121,7 @@
 <script src="world-data.js"></script>
 <script src="art.js"></script>
 <script src="lesson.js"></script>
+<script src="tea.js"></script>
 <script src="world.js"></script>
 <script src="touch.js"></script>
 </body>
