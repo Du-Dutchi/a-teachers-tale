@@ -655,21 +655,19 @@ const Lesson = (() => {
         : `${parts.join(', ')} = ${coins} coins` +
           (bonus ? '' : ` (the timing bonus needs ${lesson.perfectsForBonus} Perfects; you got ${perfects})`)
 
-    // Best score: notes Daisy got right herself (Pauly's don't count). A perfect lesson is every
-    // note right with no help, and it's what the golden tea set asks for.
-    const gifts = n('gift')
-    const own = points - gifts
+    // Best score: every note right, Pauly's filled-in notes included. A perfect lesson is every
+    // note right, and it's what the golden tea set asks for.
+    const own = points
     const before = Math.max(session.best ? session.best.score : -1, session.bestScore ?? -1)
-    const perfectRun = !practice && gifts === 0 && points === N
+    const perfectRun = !practice && points === N
     let bestLine = ''
     if (!practice) {
       session.bestScore = Math.max(session.bestScore ?? -1, own)
       if (perfectRun) session.perfect = true
       const best = Math.max(before, own)
-      if (perfectRun) bestLine = `★ Perfect lesson! Every note right, all on your own. Best: ${N}/${N}`
+      if (perfectRun) bestLine = `★ Perfect lesson! Every note right${n('gift') ? ', with a little help from Pauly' : ''}. Best: ${N}/${N}`
       else if (own > before) bestLine = `New best: ${own}/${N}!`
       else bestLine = `Best: ${best}/${N}${session.best && session.best.perfect ? ' ★' : ''}`
-      if (gifts && points === N) bestLine += ' (Pauly’s notes don’t count towards a perfect lesson)'
     }
     $('#r-best').textContent = bestLine
     $('#r-best').classList.toggle('perfect', perfectRun)

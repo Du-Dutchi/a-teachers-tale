@@ -182,49 +182,37 @@ body.touch #pad {
   position: absolute;
   top: calc(var(--u) * 5); left: calc(var(--u) * 5); right: calc(var(--u) * 5);
   display: flex;
+  align-items: flex-start;
   gap: calc(var(--u) * 3);
   pointer-events: none;
-  font-size: calc(var(--u) * 6);
+  font-size: calc(var(--u) * 5.5);
 }
+/* one slim tray for the counters, one for the goal; the volume slider matches them */
 #hud .panel, #volume {
-  background: rgba(12, 18, 64, 0.88);
-  border: calc(var(--u) * 0.8) solid #f4f4ff;
-  border-radius: calc(var(--u) * 2.5);
-  box-shadow: 0 0 0 calc(var(--u) * 0.6) #080818;
-  padding: calc(var(--u) * 1) calc(var(--u) * 4);
-  text-shadow: calc(var(--u) * 0.5) calc(var(--u) * 0.5) 0 #000;
+  background: linear-gradient(rgba(28, 36, 92, 0.92), rgba(12, 16, 54, 0.92));
+  border: calc(var(--u) * 0.5) solid rgba(240, 236, 255, 0.85);
+  border-radius: calc(var(--u) * 3);
+  box-shadow: 0 0 0 calc(var(--u) * 0.5) rgba(6, 6, 20, 0.7), 0 calc(var(--u) * 1.2) calc(var(--u) * 2.5) rgba(0, 0, 0, 0.35), inset 0 calc(var(--u) * 0.6) 0 rgba(255, 255, 255, 0.08);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 3.5);
+  line-height: 1.15;
+  text-shadow: 0 calc(var(--u) * 0.5) calc(var(--u) * 0.6) rgba(0, 0, 0, 0.7);
 }
-.purse { display: flex; align-items: center; gap: calc(var(--u) * 2.5); color: var(--gold); }
-.coin {
-  display: inline-block;
-  width: calc(var(--u) * 5); height: calc(var(--u) * 5);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff0a0, #f2b632 55%, #a8700c);
-  box-shadow: 0 0 0 calc(var(--u) * 0.5) #301800;
+#stats { display: flex; align-items: center; flex: none; }
+#stats .stat {
+  display: inline-flex; align-items: center; gap: calc(var(--u) * 1.5);
+  color: #fff6e0; font-weight: 800; font-variant-numeric: tabular-nums;
 }
-.goal { margin-left: auto; color: var(--ink); max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.treats { display: flex; align-items: center; gap: calc(var(--u) * 2); }
-.bone {
-  display: inline-block;
-  width: calc(var(--u) * 7); height: calc(var(--u) * 2.5);
-  background: #f4e0b8;
-  border-radius: calc(var(--u) * 1.2);
-  box-shadow: calc(var(--u) * -1.2) 0 0 calc(var(--u) * 0.4) #f4e0b8, calc(var(--u) * 1.2) 0 0 calc(var(--u) * 0.4) #f4e0b8;
+#stats .stat[hidden] { display: none; }
+/* a thin divider between counters (coins come first and always show) */
+#stats .stat:not(:first-child) {
+  margin-left: calc(var(--u) * 2.5); padding-left: calc(var(--u) * 2.5);
+  border-left: calc(var(--u) * 0.4) solid rgba(255, 255, 255, 0.18);
 }
-.happy { color: #ff8ab0; }
-.help { color: #ffb0d0; }
-.piece { color: #ffe890; text-shadow: 0 0 calc(var(--u) * 2) #ffd040; }
-.chocolate { display: flex; align-items: center; gap: calc(var(--u) * 2); }
-.bar {
-  display: inline-block;
-  width: calc(var(--u) * 6); height: calc(var(--u) * 4);
-  background: #6a3a1e;
-  border-radius: calc(var(--u) * 0.6);
-  box-shadow: inset calc(var(--u) * 3) 0 0 #8a5028, 0 0 0 calc(var(--u) * 0.5) #2a1408;
-}
-.stars { color: var(--gold); }
-.stars.new { animation: star-pop 1.2s ease-out; }
-@keyframes star-pop { 0% { transform: scale(1); } 20% { transform: scale(1.5); box-shadow: 0 0 calc(var(--u) * 8) #ffe080; } 100% { transform: scale(1); } }
+#stats .ico { width: calc(var(--u) * 5.5); height: calc(var(--u) * 5.5); flex: none; filter: drop-shadow(0 calc(var(--u) * 0.4) 0 rgba(0, 0, 0, 0.45)); }
+#stats .glow .ico { filter: drop-shadow(0 0 calc(var(--u) * 1.5) #ffd040); }
+#hud .goal { margin-left: auto; color: var(--ink); max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#stars.new { animation: star-pop 1.2s ease-out; }
+@keyframes star-pop { 0% { transform: scale(1); } 20% { transform: scale(1.4); filter: drop-shadow(0 0 calc(var(--u) * 3) #ffe080); } 100% { transform: scale(1); } }
 
 /* ---------- place-name banner ---------- */
 #banner {
@@ -650,13 +638,15 @@ body.touch #pad {
     <canvas id="screen" width="256" height="224"></canvas>
 
     <div id="hud">
-      <span class="panel purse"><i class="coin"></i><span id="coins">0</span></span>
-      <span id="stars" class="panel stars" title="Stars earned as a teacher">★ <span>0</span></span>
-      <span id="treats" class="panel treats" title="Dog treats" hidden><i class="bone"></i><span>0</span></span>
-      <span id="chocolate" class="panel chocolate" title="Chocolate (Pauly loves it)" hidden><i class="bar"></i><span>0</span></span>
-      <span id="happy" class="panel happy" title="Eddie is happy for this many more lessons" hidden>♥ <span>0</span></span>
-      <span id="piece" class="panel piece" title="Golden tea set pieces to take home to Pauly" hidden>✦ <span>0</span></span>
-      <span id="help" class="panel help" title="Lessons left with Pauly's help (3 notes filled in each)" hidden>✎ Pauly <span>0</span></span>
+      <div id="stats" class="panel">
+        <span class="stat" title="Coins"><svg class="ico" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.5" fill="#a8700c"/><circle cx="6" cy="6" r="4.6" fill="#f2b632"/><circle cx="6" cy="6" r="3" fill="none" stroke="#c88a14" stroke-width="1"/><circle cx="4.4" cy="4.2" r="1" fill="#fff0a0"/></svg><span id="coins">0</span></span>
+        <span id="stars" class="stat" title="Stars earned as a teacher"><svg class="ico" viewBox="0 0 12 12"><path d="M6 .6l1.6 3.4 3.7.4-2.8 2.5.8 3.7L6 8.7 2.7 10.6l.8-3.7L.7 4.4l3.7-.4z" fill="#ffd44a" stroke="#a8700c" stroke-width=".6" stroke-linejoin="round"/></svg><span>0</span></span>
+        <span id="treats" class="stat" title="Dog treats" hidden><svg class="ico" viewBox="0 0 12 12"><g fill="#f4e0b8" stroke="#8a6a40" stroke-width=".5"><circle cx="2.4" cy="4.4" r="1.6"/><circle cx="2.4" cy="7.6" r="1.6"/><circle cx="9.6" cy="4.4" r="1.6"/><circle cx="9.6" cy="7.6" r="1.6"/></g><rect x="2.4" y="4.6" width="7.2" height="2.8" fill="#f4e0b8"/></svg><span>0</span></span>
+        <span id="chocolate" class="stat" title="Chocolate (Pauly loves it)" hidden><svg class="ico" viewBox="0 0 12 12"><rect x="1.5" y="2" width="9" height="8" rx="1" fill="#6a3a1e" stroke="#2a1408" stroke-width=".6"/><path d="M6 2v8M1.5 6h9" stroke="#3e200e" stroke-width=".7"/><rect x="2.3" y="2.8" width="3" height="2.6" fill="#8a5028"/></svg><span>0</span></span>
+        <span id="happy" class="stat" title="Eddie is happy for this many more lessons" hidden><svg class="ico" viewBox="0 0 12 12"><path d="M6 10.6L1.6 6.2A2.6 2.6 0 0 1 6 2.6a2.6 2.6 0 0 1 4.4 3.6z" fill="#ff8ab0" stroke="#a83a68" stroke-width=".6" stroke-linejoin="round"/></svg><span>0</span></span>
+        <span id="piece" class="stat glow" title="Golden tea set pieces to take home to Pauly" hidden><svg class="ico" viewBox="0 0 12 12"><path d="M6 .5l1.2 4.3L11.5 6 7.2 7.2 6 11.5 4.8 7.2.5 6l4.3-1.2z" fill="#ffe890" stroke="#c89a20" stroke-width=".5" stroke-linejoin="round"/></svg><span>0</span></span>
+        <span id="help" class="stat" title="Lessons left with Pauly's help (3 notes filled in each)" hidden><svg class="ico" viewBox="0 0 12 12"><g transform="rotate(45 6 6)"><rect x="4.4" y="-.6" width="3.2" height="2.2" rx=".6" fill="#ff9ab8"/><rect x="4.4" y="1.4" width="3.2" height=".9" fill="#c8c8d0"/><rect x="4.4" y="2.3" width="3.2" height="6.6" fill="#ffc83a"/><rect x="6" y="2.3" width="1.6" height="6.6" fill="#e8a020"/><path d="M4.4 8.9h3.2L6 12.4z" fill="#f4d8b0"/><path d="M5.5 11.3h1L6 12.4z" fill="#3a2a20"/></g></svg><span>0</span></span>
+      </div>
       <span class="panel goal"><span id="goal"></span></span>
       <span id="place" hidden></span>
     </div>
@@ -1251,7 +1241,7 @@ const PAULY = {
   already: ['Pauly: I’m still planning your lessons, love. Save that chocolate for when my plans run out.'],
 }
 
-// The golden tea set. A "perfect lesson" is every note right with no help from Pauly. When
+// The golden tea set. A "perfect lesson" is every note right (Pauly's filled-in notes count). When
 // every lesson in a part's `lessons` has had one, Daisy finds that part. She carries it home,
 // gives it to Pauly, and he fits it onto the set (see it with "Look at the golden tea set").
 const TEA_SET = {
@@ -1264,7 +1254,7 @@ const TEA_SET = {
   ],
   legend: [
     'Pauly: You know the old story about the golden tea set? It was split up and hidden around the villages, one piece in each.',
-    'Pauly: They say a piece turns up for a teacher who gives every pupil in a village a perfect lesson. Every note right, no help from me!',
+    'Pauly: They say a piece turns up for a teacher who gives every pupil in a village a perfect lesson. Every note right, and my notes count too!',
     'Pauly: Bring me any pieces you find and I’ll put it back together.',
   ],
 }
@@ -5952,21 +5942,19 @@ const Lesson = (() => {
         : `${parts.join(', ')} = ${coins} coins` +
           (bonus ? '' : ` (the timing bonus needs ${lesson.perfectsForBonus} Perfects; you got ${perfects})`)
 
-    // Best score: notes Daisy got right herself (Pauly's don't count). A perfect lesson is every
-    // note right with no help, and it's what the golden tea set asks for.
-    const gifts = n('gift')
-    const own = points - gifts
+    // Best score: every note right, Pauly's filled-in notes included. A perfect lesson is every
+    // note right, and it's what the golden tea set asks for.
+    const own = points
     const before = Math.max(session.best ? session.best.score : -1, session.bestScore ?? -1)
-    const perfectRun = !practice && gifts === 0 && points === N
+    const perfectRun = !practice && points === N
     let bestLine = ''
     if (!practice) {
       session.bestScore = Math.max(session.bestScore ?? -1, own)
       if (perfectRun) session.perfect = true
       const best = Math.max(before, own)
-      if (perfectRun) bestLine = `★ Perfect lesson! Every note right, all on your own. Best: ${N}/${N}`
+      if (perfectRun) bestLine = `★ Perfect lesson! Every note right${n('gift') ? ', with a little help from Pauly' : ''}. Best: ${N}/${N}`
       else if (own > before) bestLine = `New best: ${own}/${N}!`
       else bestLine = `Best: ${best}/${N}${session.best && session.best.perfect ? ' ★' : ''}`
-      if (gifts && points === N) bestLine += ' (Pauly’s notes don’t count towards a perfect lesson)'
     }
     $('#r-best').textContent = bestLine
     $('#r-best').classList.toggle('perfect', perfectRun)
@@ -7628,7 +7616,7 @@ const TeaSet = (() => {
     return b ? `${b.score}/${b.total}${b.perfect ? ' ★' : ''}` : ''
   }
 
-  // Keep the best score for a lesson, and note any perfect lesson (every note right, no help).
+  // Keep the best score for a lesson, and note any perfect lesson (every note right).
   function recordBest(lesson, result) {
     if (result.bestScore === null || result.bestScore === undefined || result.bestScore < 0) return false
     const total = lesson.pattern.length
@@ -7829,7 +7817,7 @@ const TeaSet = (() => {
     }
     const given = state.tea.given.map((id) => teaPart(id).name)
     const teaLine = given.length ? `Golden tea set: ${given.join(', ')} (${given.length} of ${TEA_SET.parts.length})` : `Golden tea set: no pieces yet (${TEA_SET.parts.length} to find)`
-    pages.push(`Stars: ${state.stars.size} of ${STARS.length}. Coins: ${state.coins}.\n${teaLine}\n★ = a perfect lesson: every note right, no help.`)
+    pages.push(`Stars: ${state.stars.size} of ${STARS.length}. Coins: ${state.coins}.\n${teaLine}\n★ = a perfect lesson: every note right.`)
     await talk('Notebook', pages)
   }
 

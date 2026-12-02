@@ -798,7 +798,7 @@
     return b ? `${b.score}/${b.total}${b.perfect ? ' ★' : ''}` : ''
   }
 
-  // Keep the best score for a lesson, and note any perfect lesson (every note right, no help).
+  // Keep the best score for a lesson, and note any perfect lesson (every note right).
   function recordBest(lesson, result) {
     if (result.bestScore === null || result.bestScore === undefined || result.bestScore < 0) return false
     const total = lesson.pattern.length
@@ -999,7 +999,7 @@
     }
     const given = state.tea.given.map((id) => teaPart(id).name)
     const teaLine = given.length ? `Golden tea set: ${given.join(', ')} (${given.length} of ${TEA_SET.parts.length})` : `Golden tea set: no pieces yet (${TEA_SET.parts.length} to find)`
-    pages.push(`Stars: ${state.stars.size} of ${STARS.length}. Coins: ${state.coins}.\n${teaLine}\n★ = a perfect lesson: every note right, no help.`)
+    pages.push(`Stars: ${state.stars.size} of ${STARS.length}. Coins: ${state.coins}.\n${teaLine}\n★ = a perfect lesson: every note right.`)
     await talk('Notebook', pages)
   }
 

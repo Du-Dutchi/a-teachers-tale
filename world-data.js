@@ -66,7 +66,7 @@ const PAULY = {
   already: ['Pauly: I’m still planning your lessons, love. Save that chocolate for when my plans run out.'],
 }
 
-// The golden tea set. A "perfect lesson" is every note right with no help from Pauly. When
+// The golden tea set. A "perfect lesson" is every note right (Pauly's filled-in notes count). When
 // every lesson in a part's `lessons` has had one, Daisy finds that part. She carries it home,
 // gives it to Pauly, and he fits it onto the set (see it with "Look at the golden tea set").
 const TEA_SET = {
@@ -79,7 +79,7 @@ const TEA_SET = {
   ],
   legend: [
     'Pauly: You know the old story about the golden tea set? It was split up and hidden around the villages, one piece in each.',
-    'Pauly: They say a piece turns up for a teacher who gives every pupil in a village a perfect lesson. Every note right, no help from me!',
+    'Pauly: They say a piece turns up for a teacher who gives every pupil in a village a perfect lesson. Every note right, and my notes count too!',
     'Pauly: Bring me any pieces you find and I’ll put it back together.',
   ],
 }
